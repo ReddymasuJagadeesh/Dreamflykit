@@ -1,0 +1,3544 @@
+{
+  "Hubs": {
+    "study-essentials": {
+      "HubSlug": "study-essentials",
+      "HubName": "Study Essentials",
+      "IconEmoji": "\uD83C\uDF93",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Study Essentials",
+        "HeroSubtitle": "Verified university student supplies, study tools \u0026 campus gear.",
+        "HeroPillText": "STUDY ESSENTIALS",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "study_1",
+          "Name": "Stationery \u0026 Study Supplies",
+          "Slug": "stationery-study-supplies",
+          "Subtitle": "Notebooks, pens, highlighters and daily university study gear.",
+          "IconEmoji": "\u270F\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Notebooks and writing pads",
+            "Pens, pencils and erasers",
+            "Highlighters and permanent markers",
+            "Sticky notes and page flags",
+            "File folders and document organizers",
+            "Staplers, punchers and paper clips",
+            "Scientific geometry sets and scales"
+          ],
+          "ImportantNote": "University-approved notebooks, leak-proof pens, and archival organizers certified for international academic submissions."
+        },
+        {
+          "Id": "study_2",
+          "Name": "Tech for study",
+          "Slug": "tech-for-study",
+          "Subtitle": "Calculators, headphones, hard drives, USB hubs \u0026 power accessories.",
+          "IconEmoji": "\uD83D\uDCBB",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Scientific and financial calculators",
+            "Noise-cancelling study headphones",
+            "External hard drives and SSDs",
+            "USB hubs, adapters and dongles",
+            "Laptop stands and ergonomic risers",
+            "Wireless keyboards and silent mice",
+            "Surge protectors and multi-plug extension cords"
+          ],
+          "ImportantNote": "Check your faculty exam regulations for approved scientific calculator models (CAS vs non-CAS)."
+        },
+        {
+          "Id": "study_3",
+          "Name": "Document \u0026 Organization",
+          "Slug": "document-organization",
+          "Subtitle": "Passport wallets, secure visa files, portfolios \u0026 document vaults.",
+          "IconEmoji": "\uD83D\uDCC1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Waterproof passport and visa wallets",
+            "Multi-pocket certificate files and folders",
+            "Expandable accordion file organizers",
+            "Fire-resistant document pouches",
+            "Label makers and index dividers",
+            "ID card holders and campus lanyards"
+          ],
+          "ImportantNote": "Always carry original academic transcripts, I-20/CAS letters, and vaccination records in a waterproof document vault in your cabin baggage."
+        },
+        {
+          "Id": "study_4",
+          "Name": "Desk \u0026 Room Study Essentials",
+          "Slug": "desk-room-study-essential",
+          "Subtitle": "Desk lamps, cable organizers, organizers \u0026 study room comfort.",
+          "IconEmoji": "\uD83D\uDECB\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Eye-care LED desk lamps with USB charging",
+            "Desk pads and oversized mousemats",
+            "Cable management clips and sleeves",
+            "Desk drawer organizers and pen stands",
+            "Ergonomic memory foam seat cushions",
+            "Book stands and document holders"
+          ],
+          "ImportantNote": "Equip your study corner with flicker-free natural light to prevent eye fatigue during late-night exam prep."
+        },
+        {
+          "Id": "study_5",
+          "Name": "College \u0026 Campus Essentials",
+          "Slug": "college-campus-essentials",
+          "Subtitle": "Ergonomic student backpacks, water bottles, ID holders \u0026 locks.",
+          "IconEmoji": "\uD83C\uDF92",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Water-resistant laptop backpacks with USB port",
+            "Insulated stainless steel water bottles",
+            "TSA numerical combination locker locks",
+            "Compact travel umbrellas",
+            "Insulated lunch boxes and snack bags",
+            "Locker organizers and hanging shelves"
+          ],
+          "ImportantNote": "Choose backpacks with padded shoulder straps and dedicated shock-absorbing laptop compartments."
+        },
+        {
+          "Id": "study_6",
+          "Name": "Online Classes \u0026 Productivity",
+          "Slug": "online-classes-productivity",
+          "Subtitle": "HD webcams, noise-canceling mic headsets, planners \u0026 study timers.",
+          "IconEmoji": "\uD83D\uDDA5\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Full HD 1080p webcams with privacy shutter",
+            "USB noise-cancelling microphone headsets",
+            "Ring lights and video conferencing lighting",
+            "Academic daily planners and habit trackers",
+            "Pomodoro mechanical study timers",
+            "Blue light blocking computer glasses"
+          ],
+          "ImportantNote": "Dedicated microphone headsets significantly reduce background dormitory echo in Zoom/Teams lectures."
+        }
+      ]
+    },
+    "fashion": {
+      "HubSlug": "fashion",
+      "HubName": "Fashion",
+      "IconEmoji": "\uD83D\uDC57",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Fashion Collection",
+        "HeroSubtitle": "Contemporary campus style, university apparel, and premium student wardrobe.",
+        "HeroPillText": "CAMPUS FASHION",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "fash_1",
+          "Name": "Men Clothing",
+          "Slug": "men-clothing",
+          "Subtitle": "T-Shirts, casual shirts, jeans, chinos \u0026 tailored campus wear.",
+          "IconEmoji": "\uD83D\uDC54",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "T-Shirts \u0026 Polos",
+            "Casual \u0026 Formal Shirts",
+            "Jeans \u0026 Denim",
+            "Trousers \u0026 Chinos",
+            "Hoodies \u0026 Sweatshirts",
+            "Jackets \u0026 Overcoats",
+            "Sweaters \u0026 Cardigans",
+            "Innerwear \u0026 Thermals"
+          ],
+          "ImportantNote": "Pack versatile neutral layers (navy, charcoal, beige) that can easily mix and match across all academic and social settings."
+        },
+        {
+          "Id": "fash_2",
+          "Name": "Women Clothing",
+          "Slug": "women-clothing",
+          "Subtitle": "Tops, denim, formal wear, dresses \u0026 cozy campus layers.",
+          "IconEmoji": "\uD83D\uDC57",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Tops \u0026 Tees",
+            "Shirts \u0026 Blouses",
+            "Jeans \u0026 Jeggings",
+            "Trousers \u0026 Formal Pants",
+            "Sweatshirts \u0026 Hoodies",
+            "Jackets \u0026 Trench Coats",
+            "Dresses \u0026 Jumpsuits",
+            "Thermals \u0026 Warm Innerwear"
+          ],
+          "ImportantNote": "Prioritize breathable fabrics with stretch for classroom comfort and long study sessions in the university library."
+        },
+        {
+          "Id": "fash_3",
+          "Name": "Men Footwear",
+          "Slug": "men-footwear",
+          "Subtitle": "Sneakers, formal oxfords, loafers \u0026 walking campus shoes.",
+          "IconEmoji": "\uD83D\uDC5F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Everyday Walking Sneakers",
+            "Formal Oxford \u0026 Derby Shoes",
+            "Casual Loafers \u0026 Slip-ons",
+            "Running \u0026 Gym Shoes",
+            "Waterproof Chelsea Boots",
+            "Sliders \u0026 Dorm Slippers"
+          ],
+          "ImportantNote": "Campuses abroad require 8,000\u201312,000 daily steps. Ensure memory foam cushioning and anti-slip rubber soles."
+        },
+        {
+          "Id": "fash_4",
+          "Name": "Women Footwear",
+          "Slug": "women-footwear",
+          "Subtitle": "Comfort sneakers, ankle boots, flats \u0026 formal footwear.",
+          "IconEmoji": "\uD83D\uDC60",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Walking Sneakers \u0026 Chunky Trainers",
+            "Ankle Boots \u0026 Winter Boots",
+            "Ballet Flats \u0026 Loafers",
+            "Formal Block Heels",
+            "Sport Running Shoes",
+            "Dorm \u0026 House Slippers"
+          ],
+          "ImportantNote": "Water-resistant treated soles protect your feet during sudden rain showers between lecture halls."
+        },
+        {
+          "Id": "fash_5",
+          "Name": "Watches",
+          "Slug": "watches",
+          "Subtitle": "Classic analog, chronograph, minimal \u0026 campus timepieces.",
+          "IconEmoji": "\u231A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Minimalist Analog Watches",
+            "Stainless Steel Chronographs",
+            "Leather Strap Casual Watches",
+            "Smart Hybrid Timepieces",
+            "Water-Resistant Sports Watches"
+          ],
+          "ImportantNote": "Standard analog watches are strictly required in university exam halls where digital smartwatches are barred."
+        },
+        {
+          "Id": "fash_6",
+          "Name": "Sunglasses",
+          "Slug": "sunglasses",
+          "Subtitle": "UV400 polarized shades, aviators, wayfarers \u0026 cat-eye frames.",
+          "IconEmoji": "\uD83D\uDD76\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Polarized Classic Aviators",
+            "Square \u0026 Wayfarer Sunglasses",
+            "Retro Round \u0026 Clubmaster",
+            "Sports UV Wraparound Shades",
+            "Blue-light \u0026 UV Dual Lenses"
+          ],
+          "ImportantNote": "Always choose UV400 rated lenses to block 100% of UVA and UVB radiation during sunny campus days."
+        },
+        {
+          "Id": "fash_7",
+          "Name": "Caps \u0026 Hats",
+          "Slug": "caps-hats",
+          "Subtitle": "Baseball caps, knit beanies, bucket hats \u0026 sun visors.",
+          "IconEmoji": "\uD83E\uDDE2",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Cotton Twill Baseball Caps",
+            "Merino Wool \u0026 Knit Beanies",
+            "Streetwear Bucket Hats",
+            "Thermal Trapper Hats",
+            "Sun Visors \u0026 Running Caps"
+          ],
+          "ImportantNote": "A merino wool beanie is an essential winter item that retains warmth even when slightly damp from snow."
+        },
+        {
+          "Id": "fash_8",
+          "Name": "Belts \u0026 Wallets",
+          "Slug": "belts-wallets",
+          "Subtitle": "Genuine leather belts, reversible straps \u0026 RFID-blocking wallets.",
+          "IconEmoji": "\uD83D\uDC5B",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Reversible Leather Belts",
+            "RFID-Blocking Bifold Wallets",
+            "Slim Card Holders \u0026 Money Clips",
+            "Canvas Webbed Casual Belts",
+            "Passport Wallets \u0026 Neck Pouches"
+          ],
+          "ImportantNote": "RFID-blocking wallets protect contactless credit and university student ID cards from electronic skimming."
+        },
+        {
+          "Id": "fash_9",
+          "Name": "Socks",
+          "Slug": "socks",
+          "Subtitle": "Cushioned ankle socks, thermal wool crew \u0026 dress socks.",
+          "IconEmoji": "\uD83E\uDDE6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Cushioned Athletic Ankle Socks",
+            "Merino Wool Thermal Crew Socks",
+            "Breathable Cotton Formal Socks",
+            "No-Show Loafer Liners",
+            "Compression Flight Socks"
+          ],
+          "ImportantNote": "Graduated compression socks reduce deep vein thrombosis risk and leg fatigue on 10\u002B hour international flights."
+        },
+        {
+          "Id": "fash_10",
+          "Name": "Accessories",
+          "Slug": "accessories",
+          "Subtitle": "Scarves, gloves, cufflinks, ties \u0026 campus jewelry.",
+          "IconEmoji": "\uD83C\uDF92",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Cashmere \u0026 Wool Blend Scarves",
+            "Touchscreen Warm Winter Gloves",
+            "Formal Silk Ties \u0026 Pocket Squares",
+            "Cufflinks \u0026 Tie Clips",
+            "Minimalist Campus Jewelry \u0026 Bracelets"
+          ],
+          "ImportantNote": "Touchscreen-compatible fingertips on winter gloves allow mobile phone use without exposing hands to freezing temperatures."
+        }
+      ]
+    },
+    "travel-gear": {
+      "HubSlug": "travel-gear",
+      "HubName": "Travel Gear",
+      "IconEmoji": "\u2708",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Travel Gear \u0026 Luggage",
+        "HeroSubtitle": "TSA-approved suitcases, durable backpacks, and international journey gear.",
+        "HeroPillText": "GLOBAL TRAVEL",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "trv_1",
+          "Name": "Hard Suitcases",
+          "Slug": "hard-suitcases",
+          "Subtitle": "Polycarbonate \u0026 polypropylene scratch-resistant spinners.",
+          "IconEmoji": "\uD83E\uDDF3",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "28-Inch Large Check-In Spinners",
+            "24-Inch Medium Check-In",
+            "20-Inch Cabin Carry-Ons",
+            "Aluminum Frame Armor Trolleys",
+            "Luggage Sets of 3"
+          ],
+          "ImportantNote": "Ensure checked bags comply with the 23kg standard weight allowance of international airlines."
+        },
+        {
+          "Id": "trv_2",
+          "Name": "Soft Luggage",
+          "Slug": "soft-luggage",
+          "Subtitle": "Expandable ballistic nylon \u0026 polyester wheeled trolleys.",
+          "IconEmoji": "\uD83D\uDCBC",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Expandable Check-In Trolleys",
+            "Softside Cabin Bags",
+            "Lightweight Two-Wheel Rollers",
+            "Garment Bags for Suits"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_3",
+          "Name": "Cabin \u0026 Duffle Bags",
+          "Slug": "cabin-duffle-bags",
+          "Subtitle": "Weekender duffles, gym holdalls \u0026 overnight bags.",
+          "IconEmoji": "\uD83D\uDC5C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Wheeled Duffle Bags",
+            "Foldable Travel Holdalls",
+            "Waterproof Sports Duffles",
+            "Gym \u0026 Weekend Bags"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_4",
+          "Name": "Travel Backpacks",
+          "Slug": "travel-backpacks",
+          "Subtitle": "Ergonomic 40L flight backpacks with laptop sleeves.",
+          "IconEmoji": "\uD83C\uDF92",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "40L Carry-On Flight Backpacks",
+            "Anti-Theft Commuter Backpacks",
+            "Hiking \u0026 Trekking Rucksacks",
+            "Rolling Wheeled Backpacks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_5",
+          "Name": "Neck Pillows \u0026 Eye Masks",
+          "Slug": "neck-pillows-eye-masks",
+          "Subtitle": "Memory foam 360\u00B0 support pillows \u0026 3D blackout masks.",
+          "IconEmoji": "\uD83D\uDE34",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Memory Foam Ergonomic Pillows",
+            "Inflatable Travel Neck Pillows",
+            "3D Contoured Blackout Eye Masks",
+            "Flight Noise-Cancelling Earplugs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_6",
+          "Name": "Packing Cubes",
+          "Slug": "packing-cubes",
+          "Subtitle": "Compression organizers and garment sorting cubes.",
+          "IconEmoji": "\uD83D\uDCE6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Compression Packing Cube Sets",
+            "Shoe Bags with Breathable Mesh",
+            "Dirty Laundry Pouches",
+            "Undergarment \u0026 Bra Organizers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_7",
+          "Name": "TSA Locks \u0026 Belts",
+          "Slug": "tsa-locks-belts",
+          "Subtitle": "Certified 3-digit combination locks and luggage straps.",
+          "IconEmoji": "\uD83D\uDD12",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "TSA Accepted Keyless Locks",
+            "Heavy-Duty Luggage Cross Straps",
+            "Luggage Tag Sets with ID Privacy",
+            "Digital Luggage Weighing Scales"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_8",
+          "Name": "Universal Travel Adapters",
+          "Slug": "travel-adapters",
+          "Subtitle": "All-in-one UK/US/EU/AU plugs with high-wattage USB-C.",
+          "IconEmoji": "\uD83D\uDD0C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "All-in-One Global Adapters (150\u002B Countries)",
+            "65W GaN Fast Charging Adapters",
+            "Voltage Converters 220V to 110V",
+            "Multi-Port Travel Power Strips"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_9",
+          "Name": "Toiletry \u0026 Wash Bags",
+          "Slug": "toiletry-bags",
+          "Subtitle": "Hanging cosmetic organizers \u0026 TSA leakproof bottles.",
+          "IconEmoji": "\uD83E\uDDF4",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Hanging Waterproof Toiletry Kits",
+            "Clear TSA 100ml Liquid Travel Bottles",
+            "Dry-Wet Separation Wash Bags",
+            "Silicone Leakproof Travel Tubes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_10",
+          "Name": "Passport Wallets \u0026 Pouches",
+          "Slug": "passport-wallets",
+          "Subtitle": "Family passport holders and concealed travel security belts.",
+          "IconEmoji": "\uD83D\uDEC2",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "RFID Concealed Money Belts",
+            "Multi-Passport Family Organizers",
+            "Neck Stash Travel Pouches",
+            "Document Travel Portfolios"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "luggage-bags": {
+      "HubSlug": "travel-gear",
+      "HubName": "Travel Gear",
+      "IconEmoji": "\u2708",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Travel Gear \u0026 Luggage",
+        "HeroSubtitle": "TSA-approved suitcases, durable backpacks, and international journey gear.",
+        "HeroPillText": "GLOBAL TRAVEL",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "trv_1",
+          "Name": "Hard Suitcases",
+          "Slug": "hard-suitcases",
+          "Subtitle": "Polycarbonate \u0026 polypropylene scratch-resistant spinners.",
+          "IconEmoji": "\uD83E\uDDF3",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "28-Inch Large Check-In Spinners",
+            "24-Inch Medium Check-In",
+            "20-Inch Cabin Carry-Ons",
+            "Aluminum Frame Armor Trolleys",
+            "Luggage Sets of 3"
+          ],
+          "ImportantNote": "Ensure checked bags comply with the 23kg standard weight allowance of international airlines."
+        },
+        {
+          "Id": "trv_2",
+          "Name": "Soft Luggage",
+          "Slug": "soft-luggage",
+          "Subtitle": "Expandable ballistic nylon \u0026 polyester wheeled trolleys.",
+          "IconEmoji": "\uD83D\uDCBC",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Expandable Check-In Trolleys",
+            "Softside Cabin Bags",
+            "Lightweight Two-Wheel Rollers",
+            "Garment Bags for Suits"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_3",
+          "Name": "Cabin \u0026 Duffle Bags",
+          "Slug": "cabin-duffle-bags",
+          "Subtitle": "Weekender duffles, gym holdalls \u0026 overnight bags.",
+          "IconEmoji": "\uD83D\uDC5C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Wheeled Duffle Bags",
+            "Foldable Travel Holdalls",
+            "Waterproof Sports Duffles",
+            "Gym \u0026 Weekend Bags"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_4",
+          "Name": "Travel Backpacks",
+          "Slug": "travel-backpacks",
+          "Subtitle": "Ergonomic 40L flight backpacks with laptop sleeves.",
+          "IconEmoji": "\uD83C\uDF92",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "40L Carry-On Flight Backpacks",
+            "Anti-Theft Commuter Backpacks",
+            "Hiking \u0026 Trekking Rucksacks",
+            "Rolling Wheeled Backpacks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_5",
+          "Name": "Neck Pillows \u0026 Eye Masks",
+          "Slug": "neck-pillows-eye-masks",
+          "Subtitle": "Memory foam 360\u00B0 support pillows \u0026 3D blackout masks.",
+          "IconEmoji": "\uD83D\uDE34",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Memory Foam Ergonomic Pillows",
+            "Inflatable Travel Neck Pillows",
+            "3D Contoured Blackout Eye Masks",
+            "Flight Noise-Cancelling Earplugs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_6",
+          "Name": "Packing Cubes",
+          "Slug": "packing-cubes",
+          "Subtitle": "Compression organizers and garment sorting cubes.",
+          "IconEmoji": "\uD83D\uDCE6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Compression Packing Cube Sets",
+            "Shoe Bags with Breathable Mesh",
+            "Dirty Laundry Pouches",
+            "Undergarment \u0026 Bra Organizers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_7",
+          "Name": "TSA Locks \u0026 Belts",
+          "Slug": "tsa-locks-belts",
+          "Subtitle": "Certified 3-digit combination locks and luggage straps.",
+          "IconEmoji": "\uD83D\uDD12",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "TSA Accepted Keyless Locks",
+            "Heavy-Duty Luggage Cross Straps",
+            "Luggage Tag Sets with ID Privacy",
+            "Digital Luggage Weighing Scales"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_8",
+          "Name": "Universal Travel Adapters",
+          "Slug": "travel-adapters",
+          "Subtitle": "All-in-one UK/US/EU/AU plugs with high-wattage USB-C.",
+          "IconEmoji": "\uD83D\uDD0C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "All-in-One Global Adapters (150\u002B Countries)",
+            "65W GaN Fast Charging Adapters",
+            "Voltage Converters 220V to 110V",
+            "Multi-Port Travel Power Strips"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_9",
+          "Name": "Toiletry \u0026 Wash Bags",
+          "Slug": "toiletry-bags",
+          "Subtitle": "Hanging cosmetic organizers \u0026 TSA leakproof bottles.",
+          "IconEmoji": "\uD83E\uDDF4",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Hanging Waterproof Toiletry Kits",
+            "Clear TSA 100ml Liquid Travel Bottles",
+            "Dry-Wet Separation Wash Bags",
+            "Silicone Leakproof Travel Tubes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "trv_10",
+          "Name": "Passport Wallets \u0026 Pouches",
+          "Slug": "passport-wallets",
+          "Subtitle": "Family passport holders and concealed travel security belts.",
+          "IconEmoji": "\uD83D\uDEC2",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "RFID Concealed Money Belts",
+            "Multi-Passport Family Organizers",
+            "Neck Stash Travel Pouches",
+            "Document Travel Portfolios"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "mobiles": {
+      "HubSlug": "mobiles",
+      "HubName": "Mobiles",
+      "IconEmoji": "\uD83D\uDCF1",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Smartphone Hub",
+        "HeroSubtitle": "Official unlocked 5G smartphones, power accessories, and flagship tech.",
+        "HeroPillText": "MOBILE WORLD",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "mob_1",
+          "Name": "Flagship Smartphones",
+          "Slug": "flagship-smartphones",
+          "Subtitle": "Apple iPhone, Samsung Galaxy Ultra \u0026 Google Pixel.",
+          "IconEmoji": "\u2B50",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Apple iPhone 16 \u0026 15 Series",
+            "Samsung Galaxy S24 \u0026 S23 Series",
+            "Google Pixel 9 \u0026 8 Pro",
+            "OnePlus 12 \u0026 Flagship 5G"
+          ],
+          "ImportantNote": "Ensure the device is factory unlocked with multi-band 5G/eSIM support for seamless use on foreign cellular networks."
+        },
+        {
+          "Id": "mob_2",
+          "Name": "5G Gaming Phones",
+          "Slug": "5g-gaming-phones",
+          "Subtitle": "High refresh rate, vapor chamber cooling \u0026 flagship chipsets.",
+          "IconEmoji": "\uD83C\uDFAE",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "POCO F \u0026 X 5G Series",
+            "iQOO Neo \u0026 Pro Series",
+            "ASUS ROG Gaming Smartphones",
+            "Nothing Phone (2a) \u0026 Phone 2"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_3",
+          "Name": "Studio Camera Kings",
+          "Slug": "camera-phones",
+          "Subtitle": "OIS sensors, periscope zoom \u0026 4K cinematic portrait video.",
+          "IconEmoji": "\uD83D\uDCF8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "vivo X \u0026 V Series Pro",
+            "OPPO Reno \u0026 Find Series",
+            "realme GT \u0026 Pro Series",
+            "Xiaomi Ultra Series"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_4",
+          "Name": "Top Value 5G",
+          "Slug": "budget-5g-phones",
+          "Subtitle": "Affordable 5G smartphones with 5000mAh batteries.",
+          "IconEmoji": "\u26A1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "motorola G \u0026 Edge Series",
+            "REDMI Note 5G Series",
+            "Samsung Galaxy M \u0026 A Series",
+            "realme Narzo Series"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_5",
+          "Name": "Foldable \u0026 Flip Phones",
+          "Slug": "foldable-flip-phones",
+          "Subtitle": "Compact clamshell folds and multitasking book-style devices.",
+          "IconEmoji": "\uD83D\uDCF1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Galaxy Z Flip \u0026 Z Fold",
+            "Motorola Razr Ultra",
+            "OnePlus Open"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_6",
+          "Name": "Mobile Cases \u0026 Covers",
+          "Slug": "cases-covers",
+          "Subtitle": "Military-grade drop protection and clear MagSafe cases.",
+          "IconEmoji": "\uD83D\uDEE1\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Shockproof Armor Cases",
+            "Slim Clear MagSafe Cases",
+            "Leather Wallet Flip Covers",
+            "Silicone Soft Touch Covers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_7",
+          "Name": "Screen Protectors",
+          "Slug": "screen-protectors",
+          "Subtitle": "9H tempered glass, privacy filters \u0026 matte screen films.",
+          "IconEmoji": "\uD83D\uDC8E",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "9H Edge-to-Edge Tempered Glass",
+            "Anti-Spy Privacy Screen Guards",
+            "Matte Anti-Glare Screen Protectors",
+            "Camera Lens Protectors"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_8",
+          "Name": "Fast Chargers \u0026 Adapters",
+          "Slug": "chargers-adapters",
+          "Subtitle": "GaN high-speed chargers, 65W/100W PD wall plugs.",
+          "IconEmoji": "\uD83D\uDD0C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "GaN 65W \u0026 100W Multi-Port Chargers",
+            "Apple 20W/30W USB-C Adapters",
+            "SuperVOOC / Turbo Fast Chargers",
+            "MagSafe Wireless Charging Pads"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "mob_9",
+          "Name": "High-Capacity Power Banks",
+          "Slug": "power-banks",
+          "Subtitle": "10000mAh \u0026 20000mAh airline-approved portable batteries.",
+          "IconEmoji": "\uD83D\uDD0B",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "20000mAh 65W Laptop Power Banks",
+            "10000mAh Pocket Magnetic Power Banks",
+            "Wireless Fast Charge Power Banks"
+          ],
+          "ImportantNote": "Lithium power banks under 100Wh (approx 27000mAh) are allowed only in carry-on baggage, never in checked baggage."
+        },
+        {
+          "Id": "mob_10",
+          "Name": "Cables \u0026 Car Mounts",
+          "Slug": "cables-mounts",
+          "Subtitle": "Braided USB-C to USB-C cables and magnetic car docks.",
+          "IconEmoji": "\uD83D\uDD17",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "100W Braided USB-C to USB-C Cables",
+            "MFi-Certified Lightning Cables",
+            "Magnetic Dashboard Car Mounts",
+            "Audio Dongles \u0026 Headphone Adapters"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "electronics": {
+      "HubSlug": "electronics",
+      "HubName": "Electronics",
+      "IconEmoji": "\uD83D\uDCBB",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Electronics \u0026 Gadgets",
+        "HeroSubtitle": "Laptops, audio gear, smartwatches, and computing essentials for student life.",
+        "HeroPillText": "DIGITAL CAMPUS",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "elc_1",
+          "Name": "Laptops",
+          "Slug": "laptops",
+          "Subtitle": "MacBooks, ultra-thin ultrabooks \u0026 powerful student notebooks.",
+          "IconEmoji": "\uD83D\uDCBB",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Apple MacBook Air \u0026 Pro",
+            "Intel Core i5 \u0026 i7 Ultrabooks",
+            "AMD Ryzen Performance Laptops",
+            "2-in-1 Touchscreen Laptops",
+            "Gaming \u0026 Engineering Laptops"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_2",
+          "Name": "Audio \u0026 Headphones",
+          "Slug": "audio-headphones",
+          "Subtitle": "Active noise cancelling over-ear headphones and true wireless earbuds.",
+          "IconEmoji": "\uD83C\uDFA7",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Over-Ear ANC Headphones (Sony/Bose)",
+            "True Wireless Earbuds (AirPods/Galaxy)",
+            "Neckband Bluetooth Earphones",
+            "Compact Bluetooth Campus Speakers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_3",
+          "Name": "Smartwatches \u0026 Bands",
+          "Slug": "smartwatches",
+          "Subtitle": "Health tracking, GPS sports watches \u0026 smart notification devices.",
+          "IconEmoji": "\u231A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Apple Watch Series \u0026 SE",
+            "Samsung Galaxy Watch",
+            "Garmin \u0026 Fitbit Fitness Trackers",
+            "Affordable Bluetooth Calling Watches"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_4",
+          "Name": "Computer Accessories",
+          "Slug": "computer-accessories",
+          "Subtitle": "Wireless mice, mechanical keyboards, webcams \u0026 monitor arms.",
+          "IconEmoji": "\uD83D\uDDB1\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Silent Wireless Mice",
+            "Compact Mechanical Keyboards",
+            "Full HD Webcams with Mic",
+            "Ergonomic Monitor Arms \u0026 Stands",
+            "Laptop Cooling Pads"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_5",
+          "Name": "Storage Devices",
+          "Slug": "storage-devices",
+          "Subtitle": "Portable high-speed SSDs, external hard drives \u0026 high-capacity flash drives.",
+          "IconEmoji": "\uD83D\uDCBE",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "1TB \u0026 2TB Portable SSDs (1050MB/s)",
+            "2TB to 5TB External Hard Drives",
+            "USB 3.2 High-Speed Flash Drives",
+            "MicroSD \u0026 SD Cards for Cameras"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_6",
+          "Name": "Personal Grooming",
+          "Slug": "grooming",
+          "Subtitle": "Cordless beard trimmers, electric shavers \u0026 hair dryers.",
+          "IconEmoji": "\u2702\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Multi-Grooming Beard Trimmers",
+            "Rotary \u0026 Foil Electric Shavers",
+            "Ionic Compact Hair Dryers",
+            "Hair Straighteners \u0026 Stylers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_7",
+          "Name": "Tablets \u0026 E-Readers",
+          "Slug": "tablets-ereaders",
+          "Subtitle": "Apple iPad, Android tablets \u0026 Kindle paperwhite readers.",
+          "IconEmoji": "\uD83D\uDCF1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Apple iPad \u0026 Apple Pencil",
+            "Samsung Galaxy Tab",
+            "Amazon Kindle Paperwhite",
+            "Stylus Pens \u0026 Tablet Keyboard Folios"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_8",
+          "Name": "Power Banks \u0026 Backup",
+          "Slug": "power-banks-backup",
+          "Subtitle": "High-speed power banks and portable laptop power supplies.",
+          "IconEmoji": "\uD83D\uDD0B",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "65W USB-C PD Laptop Power Banks",
+            "20000mAh Fast Charging Banks",
+            "10000mAh Magnetic Wireless Banks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_9",
+          "Name": "Cables, Hubs \u0026 Adapters",
+          "Slug": "chargers-cables",
+          "Subtitle": "Multi-port USB-C hubs, HDMI adapters \u0026 GaN charging docks.",
+          "IconEmoji": "\uD83D\uDD0C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "7-in-1 \u0026 9-in-1 USB-C Hubs",
+            "HDMI 4K Monitor Cable Adapters",
+            "100W GaN Charging Stations",
+            "Braided Long USB-C Cables"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "elc_10",
+          "Name": "Smart Home \u0026 Study Lighting",
+          "Slug": "smart-home",
+          "Subtitle": "Smart bulbs, voice assistants \u0026 desk lighting.",
+          "IconEmoji": "\uD83D\uDCA1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Smart Wi-Fi LED Bulbs",
+            "Amazon Echo \u0026 Google Nest Mini",
+            "Smart Plug Sockets with Timer",
+            "ScreenBar Monitor Light Bars"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "appliances": {
+      "HubSlug": "appliances",
+      "HubName": "Appliances",
+      "IconEmoji": "\uD83D\uDD0C",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Home \u0026 Campus Appliances",
+        "HeroSubtitle": "Refrigerators, washing machines, heating, cooling, and room essentials.",
+        "HeroPillText": "SMART LIVING",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "app_1",
+          "Name": "Refrigerators",
+          "Slug": "refrigerators",
+          "Subtitle": "Single door compact fridges, frost-free double door \u0026 minibar units.",
+          "IconEmoji": "\uD83E\uDDCA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Compact Mini Dorm Refrigerators (45L-90L)",
+            "Single Door 190L Inverter Refrigerators",
+            "Double Door Frost-Free Refrigerators",
+            "Convertible Inverter Refrigerators"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_2",
+          "Name": "Air Conditioners",
+          "Slug": "air-conditioners",
+          "Subtitle": "Split inverter ACs, portable air conditioners \u0026 window units.",
+          "IconEmoji": "\u2744\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "1 Ton 5-Star Inverter Split ACs",
+            "1.5 Ton Convertible Inverter ACs",
+            "Portable Rolling Air Conditioners",
+            "Hot \u0026 Cold All-Weather ACs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_3",
+          "Name": "Washing Machines",
+          "Slug": "washing-machines",
+          "Subtitle": "Fully automatic front load \u0026 top load washers with hygiene steam.",
+          "IconEmoji": "\uD83E\uDDFA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Front Load Inverter Washers (6-8kg)",
+            "Top Load Fully Automatic Washers",
+            "Washer Dryer Combos",
+            "Semi-Automatic Compact Washers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_4",
+          "Name": "Microwaves \u0026 Ovens",
+          "Slug": "microwaves",
+          "Subtitle": "Solo microwaves, grill \u0026 convection ovens for quick dorm meals.",
+          "IconEmoji": "\uD83C\uDF72",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Solo Microwaves for Reheating",
+            "Grill Microwaves for Toasting",
+            "Convection Ovens with Auto-Cook",
+            "OTG Oven-Toaster-Grillers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_5",
+          "Name": "Vacuum Cleaners",
+          "Slug": "vacuum-cleaners",
+          "Subtitle": "Cordless stick vacuums, robotic mops \u0026 handheld cleaners.",
+          "IconEmoji": "\uD83E\uDDF9",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Cordless Stick Vacuum Cleaners",
+            "Robot Vacuum \u0026 Mop Cleaners",
+            "Handheld Bed \u0026 Sofa Vacuums",
+            "Wet \u0026 Dry Drum Vacuums"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_6",
+          "Name": "Geysers \u0026 Water Heaters",
+          "Slug": "geysers",
+          "Subtitle": "Instant water heaters and 15L-25L storage water geysers.",
+          "IconEmoji": "\uD83D\uDEBF",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Instant 3L Compact Geysers",
+            "15L \u0026 25L Energy Efficient Storage Geysers",
+            "Immersion Water Heater Rods"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_7",
+          "Name": "Room Heaters",
+          "Slug": "room-heaters",
+          "Subtitle": "Oil-filled radiators, ceramic PTC fan heaters \u0026 halogen warmers.",
+          "IconEmoji": "\uD83D\uDD25",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Oil-Filled Radiator (OFR) Heaters",
+            "Ceramic PTC Tower Fan Heaters",
+            "Quartz \u0026 Halogen Instant Heaters"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_8",
+          "Name": "Inverters \u0026 Home UPS",
+          "Slug": "inverters",
+          "Subtitle": "Pure sine wave inverters and tubular battery backup systems.",
+          "IconEmoji": "\u26A1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Pure Sine Wave Inverters (900VA-1500VA)",
+            "Short \u0026 Tall Tubular Batteries",
+            "Solar Inverter Hybrid Systems"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_9",
+          "Name": "Air Purifiers",
+          "Slug": "air-purifiers",
+          "Subtitle": "HEPA H13 air filters for allergy relief and smoke purification.",
+          "IconEmoji": "\uD83C\uDF43",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "H13 True HEPA Room Air Purifiers",
+            "Smart Air Purifiers with App Monitoring",
+            "Compact Desk \u0026 Car Air Purifiers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "app_10",
+          "Name": "Irons \u0026 Garment Steamers",
+          "Slug": "irons-garment-care",
+          "Subtitle": "Handheld travel steamers and non-stick dry \u0026 steam irons.",
+          "IconEmoji": "\uD83D\uDC54",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Handheld Foldable Garment Steamers",
+            "Heavy-Duty Steam Irons",
+            "Lightweight Non-Stick Dry Irons"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "kitchen-appliances": {
+      "HubSlug": "kitchen-appliances",
+      "HubName": "Kitchen Appliances",
+      "IconEmoji": "\uD83C\uDF73",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Kitchen \u0026 Dining Appliances",
+        "HeroSubtitle": "Mixers, air fryers, induction cooktops, and compact student cooking appliances.",
+        "HeroPillText": "CAMPUS CHEF",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "ktc_1",
+          "Name": "Mixer Grinders \u0026 Blenders",
+          "Slug": "mixer-grinders",
+          "Subtitle": "750W heavy-duty grinders, smoothie blenders \u0026 chutney jars.",
+          "IconEmoji": "\uD83C\uDF79",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "750W 3-Jar Mixer Grinders",
+            "Nutri-Bullet Personal Smoothie Blenders",
+            "Compact 2-Jar Everyday Mixers",
+            "Handheld Immersion Stick Blenders"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_2",
+          "Name": "Air Fryers",
+          "Slug": "air-fryers",
+          "Subtitle": "Oil-free 360\u00B0 rapid air convection fryers \u0026 digital ovens.",
+          "IconEmoji": "\uD83C\uDF5F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "4L-6L Digital Air Fryers",
+            "12L Dual Basket Air Fryer Ovens",
+            "Manual Compact Air Fryers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_3",
+          "Name": "Electric Kettles",
+          "Slug": "electric-kettles",
+          "Subtitle": "1.5L to 1.8L auto cut-off stainless steel and glass kettles.",
+          "IconEmoji": "\uD83E\uDED6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "1.8L Stainless Steel Rapid Boil Kettles",
+            "Borosilicate Glass LED Kettles",
+            "Collapsible Silicone Travel Kettles",
+            "Multi-Cook Kettles for Noodles \u0026 Eggs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_4",
+          "Name": "Induction Cooktops",
+          "Slug": "induction-cooktops",
+          "Subtitle": "2000W push-button induction stoves with pre-set menus.",
+          "IconEmoji": "\uD83C\uDF73",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "2000W Smart Preset Induction Cooktops",
+            "Infrared Cooktops (All Cookware Compatible)",
+            "Slim Touch-Control Induction Plates"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_5",
+          "Name": "Chimneys",
+          "Slug": "chimneys",
+          "Subtitle": "Filterless motion-sensor chimneys with auto-clean tech.",
+          "IconEmoji": "\uD83D\uDCA8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "60cm Filterless Motion Sensor Chimneys",
+            "Curved Glass Touch Chimneys",
+            "Baffle Filter High-Suction Chimneys"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_6",
+          "Name": "Water Purifiers",
+          "Slug": "water-purifiers",
+          "Subtitle": "RO\u002BUV\u002BUF mineral water purifiers with copper enrichment.",
+          "IconEmoji": "\uD83D\uDCA7",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "RO \u002B UV \u002B MTDS Multi-Stage Purifiers",
+            "Under-the-Sink Compact RO Units",
+            "Gravity Non-Electric Water Purifiers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_7",
+          "Name": "Sandwich \u0026 Toast Makers",
+          "Slug": "sandwich-makers",
+          "Subtitle": "Non-stick panini grills and automatic pop-up toasters.",
+          "IconEmoji": "\uD83E\uDD6A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Non-Stick Grill Sandwich Makers",
+            "2-Slice Automatic Pop-Up Toasters",
+            "Waffle \u0026 Panini 3-in-1 Makers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_8",
+          "Name": "Coffee Makers",
+          "Slug": "coffee-makers",
+          "Subtitle": "Drip coffee brewers, espresso machines \u0026 French presses.",
+          "IconEmoji": "\u2615",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Espresso \u0026 Cappuccino Machines",
+            "Automatic Drip Coffee Makers",
+            "Classic French Press \u0026 Pour-Over",
+            "Electric Milk Frothers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_9",
+          "Name": "Dishwashers",
+          "Slug": "dishwashers",
+          "Subtitle": "Countertop 8-place and freestanding 14-place dishwashers.",
+          "IconEmoji": "\uD83C\uDF7D\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "12-14 Place Freestanding Dishwashers",
+            "Countertop Compact Dorm Dishwashers",
+            "Intensive Kadhai Wash Dishwashers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "ktc_10",
+          "Name": "Food Processors \u0026 Choppers",
+          "Slug": "food-processors",
+          "Subtitle": "Electric vegetable choppers, dough kneaders \u0026 slicers.",
+          "IconEmoji": "\uD83E\uDD57",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Electric Multi-Blade Vegetable Choppers",
+            "All-in-One Master Food Processors",
+            "Manual Hand-Pull Quick Choppers"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "beauty": {
+      "HubSlug": "beauty",
+      "HubName": "Beauty",
+      "IconEmoji": "\uD83D\uDC84",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Beauty \u0026 Personal Care",
+        "HeroSubtitle": "Skincare, makeup, fragrance, hair care, and dermatologically verified cosmetics.",
+        "HeroPillText": "VERIFIED BEAUTY",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "bpc_1",
+          "Name": "Makeup",
+          "Slug": "makeup",
+          "Subtitle": "Foundations, concealers, lipsticks, mascaras \u0026 palettes.",
+          "IconEmoji": "\uD83D\uDC84",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Liquid Foundations \u0026 BB Creams",
+            "Matte \u0026 Hydrating Lipsticks",
+            "Waterproof Eyeliners \u0026 Mascaras",
+            "Eyeshadow Palettes \u0026 Highlighters",
+            "Makeup Brushes \u0026 Sponges"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_2",
+          "Name": "Skin",
+          "Slug": "skin",
+          "Subtitle": "Sunscreen gels, face serums, moisturizers \u0026 cleansers.",
+          "IconEmoji": "\u2728",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "SPF 50\u002B Matte Sunscreens",
+            "Hyaluronic \u0026 Niacinamide Serums",
+            "Oil-Free Daily Moisturizers",
+            "Gentle Foaming Face Washes",
+            "Under-Eye Creams \u0026 Dark Circle Serums"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_3",
+          "Name": "Hair",
+          "Slug": "hair",
+          "Subtitle": "Sulfate-free shampoos, conditioners, masks \u0026 scalp tonics.",
+          "IconEmoji": "\uD83D\uDC87",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Anti-Dandruff \u0026 Sulfate-Free Shampoos",
+            "Deep Hydration Hair Conditioners",
+            "Rosemary \u0026 Argan Hair Oils",
+            "Heat Protection Serums \u0026 Sprays"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_4",
+          "Name": "Fragrance",
+          "Slug": "fragrance",
+          "Subtitle": "Long-lasting Eau de Parfums, body mists \u0026 roll-ons.",
+          "IconEmoji": "\uD83C\uDF38",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Men\u0027s Luxury Eau de Parfum",
+            "Women\u0027s Floral \u0026 Amber Perfumes",
+            "Fresh Daily Body Mists",
+            "Alcohol-Free Pocket Roll-Ons"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_5",
+          "Name": "Bath \u0026 Body",
+          "Slug": "bath-body",
+          "Subtitle": "Moisturizing body washes, scrubs, lotions \u0026 soaks.",
+          "IconEmoji": "\uD83E\uDDFC",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Gentle Exfoliating Body Washes",
+            "Deep Nourishing Body Lotions",
+            "Sugar \u0026 Coffee Body Scrubs",
+            "Foot Creams \u0026 Heel Balms"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_6",
+          "Name": "Natural \u0026 Ayurvedic",
+          "Slug": "natural",
+          "Subtitle": "100% vegan, herbal \u0026 clean organic formulations.",
+          "IconEmoji": "\uD83C\uDF3F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Pure Aloe Vera Gels",
+            "Kumkumadi \u0026 Ubtan Face Packs",
+            "Organic Cold-Pressed Oils",
+            "Herbal Lip Balms"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_7",
+          "Name": "Mom \u0026 Baby",
+          "Slug": "mom-baby",
+          "Subtitle": "Tear-free shampoos, diaper rash creams \u0026 gentle wipes.",
+          "IconEmoji": "\uD83D\uDC76",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Tear-Free Baby Body Washes",
+            "Gentle Baby Lotions \u0026 Oils",
+            "Pure Water Wet Wipes",
+            "Hypoallergenic Baby Powders"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_8",
+          "Name": "Health \u0026 Wellness",
+          "Slug": "health-wellness",
+          "Subtitle": "Collagen supplements, biotin gummies \u0026 herbal teas.",
+          "IconEmoji": "\uD83E\uDDD8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Biotin \u0026 Hair Growth Gummies",
+            "Marine Collagen Peptides",
+            "Organic Green Teas \u0026 Infusions",
+            "Daily Essential Multivitamins"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_9",
+          "Name": "Men\u0027s Grooming",
+          "Slug": "men",
+          "Subtitle": "Beard oils, charcoal face washes \u0026 post-shave balms.",
+          "IconEmoji": "\uD83E\uDDD4",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Beard Softener Oils \u0026 Balms",
+            "Activated Charcoal Face Cleansers",
+            "Cooling After-Shave Lotions",
+            "Hair Styling Wax \u0026 Pomades"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_10",
+          "Name": "Beauty Appliances",
+          "Slug": "appliances",
+          "Subtitle": "Hair dryers, curlers, epilators \u0026 facial massagers.",
+          "IconEmoji": "\uD83D\uDCA8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Ceramic Hair Straighteners",
+            "Ionic Fast-Dry Hair Blowers",
+            "Cordless Facial Massagers \u0026 Gua Sha",
+            "Ladies Epilators \u0026 Trimmers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "bpc_11",
+          "Name": "Mini Travel Kits",
+          "Slug": "minis",
+          "Subtitle": "TSA-approved pocket skincare, shampoos \u0026 perfumes.",
+          "IconEmoji": "\u2708",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 11,
+          "IsActive": true,
+          "Subcategories": [
+            "Travel-Size Mini Skincare Sets",
+            "Mini Pocket Perfumes",
+            "Flight Travel Toiletry Combos"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "health-care": {
+      "HubSlug": "health-care",
+      "HubName": "Health Care",
+      "IconEmoji": "\uD83D\uDC8A",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Health \u0026 Medical Essentials",
+        "HeroSubtitle": "Verified first aid, health monitors, immunity boosters \u0026 student wellness supplies.",
+        "HeroPillText": "STUDENT WELLNESS",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "hlth_1",
+          "Name": "First Aid \u0026 Emergency",
+          "Slug": "first-aid-emergency",
+          "Subtitle": "Comprehensive travel first aid kits, bandages \u0026 antiseptics.",
+          "IconEmoji": "\uD83E\uDE79",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "International Student First Aid Kits",
+            "Adhesive Bandages \u0026 Gauze Dressings",
+            "Antiseptic Creams \u0026 Ointments",
+            "Medical Scissors \u0026 Tweezers Sets",
+            "Burn Relief Gel \u0026 Spray"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_2",
+          "Name": "Health Monitors",
+          "Slug": "health-monitors",
+          "Subtitle": "Digital thermometers, BP monitors \u0026 fingertip pulse oximeters.",
+          "IconEmoji": "\uD83E\uDE7A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Digital Fast-Read Thermometers",
+            "Automatic Upper Arm BP Monitors",
+            "Fingertip Pulse Oximeters (SpO2)",
+            "Blood Glucose Monitoring Meters",
+            "Digital Body Weight Scales"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_3",
+          "Name": "Vitamins \u0026 Supplements",
+          "Slug": "vitamins-supplements",
+          "Subtitle": "Vitamin C, Zinc, Vitamin D3, B-Complex \u0026 Multivitamins.",
+          "IconEmoji": "\uD83D\uDC8A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Daily Complete Multivitamins",
+            "Vitamin D3 60,000 IU \u0026 2000 IU",
+            "Vitamin C \u002B Zinc Chewable Tablets",
+            "B-Complex Energy Boosters",
+            "Omega-3 Fish Oil Capsules"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_4",
+          "Name": "Pain Relief \u0026 Topicals",
+          "Slug": "pain-relief",
+          "Subtitle": "Analgesic sprays, cooling patches \u0026 muscle gels.",
+          "IconEmoji": "\uD83E\uDDCA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Fast-Acting Pain Relief Sprays",
+            "Herbal Pain Relief Balms \u0026 Oils",
+            "Hot \u0026 Cold Gel Compression Packs",
+            "Medicated Heat Patches"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_5",
+          "Name": "Personal Hygiene",
+          "Slug": "personal-hygiene",
+          "Subtitle": "Hand sanitizers, antibacterial wipes \u0026 face masks.",
+          "IconEmoji": "\uD83E\uDDFC",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "70% Alcohol Travel Hand Sanitizers",
+            "Antibacterial Disinfectant Wipes",
+            "N95 Certified Protective Masks",
+            "Intimate Wash \u0026 Hygiene Wipes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_6",
+          "Name": "Orthopedic Supports",
+          "Slug": "orthopedic-supports",
+          "Subtitle": "Knee braces, posture correctors, ankle \u0026 wrist supports.",
+          "IconEmoji": "\uD83E\uDDB4",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Adjustable Neoprene Knee Braces",
+            "Upper Back Posture Correctors",
+            "Elastic Ankle \u0026 Wrist Supports",
+            "Ergonomic Lumbar Support Belts"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_7",
+          "Name": "Eye, Ear \u0026 Dental Care",
+          "Slug": "eye-ear-dental",
+          "Subtitle": "Lubricating eye drops, saline rinses \u0026 sonic toothbrushes.",
+          "IconEmoji": "\uD83D\uDC41\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Preservative-Free Lubricating Eye Drops",
+            "Contact Lens Solutions \u0026 Cases",
+            "Wax Dissolving Ear Drops",
+            "Sonic Electric Toothbrushes \u0026 Flossers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_8",
+          "Name": "Digestive \u0026 Gut Health",
+          "Slug": "digestive-health",
+          "Subtitle": "Probiotics, antacids, ORS hydration salts \u0026 digestive enzymes.",
+          "IconEmoji": "\uD83C\uDF75",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Electrolyte ORS Hydration Packs",
+            "Daily Probiotics (10 Billion CFU)",
+            "Antacid Effervescent Powders \u0026 Tablets",
+            "Herbal Triphala \u0026 Fiber Supplements"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_9",
+          "Name": "Cold, Cough \u0026 Flu",
+          "Slug": "cold-cough-flu",
+          "Subtitle": "Steam inhalers, throat lozenges \u0026 vapor rubs.",
+          "IconEmoji": "\uD83E\uDDE3",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Automatic Facial Steam Inhalers",
+            "Medicated Herbal Throat Lozenges",
+            "Menthol Vapor Chest Rubs",
+            "Nasal Decongestant Sprays"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "hlth_10",
+          "Name": "Sleep \u0026 Stress Relief",
+          "Slug": "sleep-stress-relief",
+          "Subtitle": "Melatonin gummies, chamomile teas \u0026 white noise sleep aids.",
+          "IconEmoji": "\uD83C\uDF19",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Melatonin 3mg \u0026 5mg Sleep Gummies",
+            "Organic Chamomile \u0026 Lavender Teas",
+            "Essential Oil Sleep Pillow Sprays",
+            "Acupressure Sleep Eye Masks"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "food": {
+      "HubSlug": "food",
+      "HubName": "Food",
+      "IconEmoji": "\uD83C\uDF6B",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Food \u0026 Grocery Essentials",
+        "HeroSubtitle": "Ready-to-eat meals, instant snacks, Indian spices \u0026 authentic pantry favorites.",
+        "HeroPillText": "HOMESTYLE TASTE",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "fd_1",
+          "Name": "Ready to Eat Meals",
+          "Slug": "ready-to-eat",
+          "Subtitle": "Dal makhani, paneer butter masala, chole \u0026 heat-and-eat packs.",
+          "IconEmoji": "\uD83C\uDF5B",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Dal Makhani \u0026 Tadka Packs",
+            "Paneer Butter Masala \u0026 Palak",
+            "Rajma \u0026 Chole Rice Combos",
+            "Vegetable Biryani Ready Pouches",
+            "Instant Upma \u0026 Poha Breakfast"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_2",
+          "Name": "Instant Noodles \u0026 Pasta",
+          "Slug": "instant-noodles-pasta",
+          "Subtitle": "Maggi 2-minute noodles, spicy ramen \u0026 instant cup pasta.",
+          "IconEmoji": "\uD83C\uDF5C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Classic Masala Instant Noodles",
+            "Korean Spicy Ramen \u0026 Buldak",
+            "Cup Noodles for Dorm Rooms",
+            "Instant Cheese \u0026 Tomato Pasta"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_3",
+          "Name": "Snacks \u0026 Namkeen",
+          "Slug": "snacks-namkeen",
+          "Subtitle": "Bhujia, mixture, roasted makhanas, chips \u0026 crispy snacks.",
+          "IconEmoji": "\uD83E\uDD68",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Aloo Bhujia \u0026 Bikaneri Sev",
+            "Roasted Flavored Makhanas",
+            "Khatta Meetha Namkeen Mix",
+            "Potato Chips \u0026 Tortilla Crisps"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_4",
+          "Name": "Beverages \u0026 Drinks",
+          "Slug": "beverages-drinks",
+          "Subtitle": "Real fruit juices, cold drinks, iced teas \u0026 health drinks.",
+          "IconEmoji": "\uD83E\uDD64",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Real Fruit Juices (Mixed/Mango)",
+            "Sparkling Energy \u0026 Soft Drinks",
+            "Lemon \u0026 Peach Iced Teas",
+            "Malt Health Drinks (Horlicks/Bournvita)"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_5",
+          "Name": "Breakfast \u0026 Cereals",
+          "Slug": "breakfast-cereals",
+          "Subtitle": "Rolled oats, corn flakes, muesli \u0026 fruit granola.",
+          "IconEmoji": "\uD83E\uDD63",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Instant Rolled Oats \u0026 Masala Oats",
+            "Whole Grain Crunchy Muesli",
+            "Honey \u0026 Almond Granola",
+            "Corn Flakes \u0026 Chocos"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_6",
+          "Name": "Chocolates \u0026 Sweets",
+          "Slug": "chocolates-sweets",
+          "Subtitle": "Cadbury dairy milk, dark chocolate bars \u0026 packaged sweets.",
+          "IconEmoji": "\uD83C\uDF6B",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Milk \u0026 Dark Chocolate Bars",
+            "Ferrero Rocher \u0026 Gift Boxes",
+            "Tin Pack Gulab Jamun \u0026 Rasgulla",
+            "Kaju Katli \u0026 Soan Papdi Packs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_7",
+          "Name": "Spices \u0026 Cooking Essentials",
+          "Slug": "spices-cooking",
+          "Subtitle": "Turmeric, garam masala, chili powder, hing \u0026 curry mixes.",
+          "IconEmoji": "\uD83C\uDF36\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Authentic Turmeric \u0026 Red Chili Powders",
+            "Royal Garam Masala \u0026 Biryani Mixes",
+            "Pure Desi Ghee \u0026 Mustard Oil",
+            "Cumin, Mustard \u0026 Whole Spices Combo"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_8",
+          "Name": "Dry Fruits \u0026 Nuts",
+          "Slug": "dry-fruits-nuts",
+          "Subtitle": "California almonds, cashews, raisins, walnuts \u0026 trail mix.",
+          "IconEmoji": "\uD83E\uDD5C",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Premium California Almonds",
+            "Whole W240 Cashew Nuts",
+            "Walnut Kernels \u0026 Afghan Raisins",
+            "Nut \u0026 Seed Healthy Trail Mix"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_9",
+          "Name": "Tea \u0026 Premium Coffee",
+          "Slug": "tea-coffee",
+          "Subtitle": "Assam CTC tea, masala chai bags, instant \u0026 roast coffee.",
+          "IconEmoji": "\u2615",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Strong Assam CTC Tea Leaf",
+            "Cardamom \u0026 Ginger Masala Chai Bags",
+            "Instant Coffee Powders (Nescafe/Bru)",
+            "Filter Coffee Chicory Blends"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "fd_10",
+          "Name": "Biscuits \u0026 Cookies",
+          "Slug": "biscuits-cookies",
+          "Subtitle": "Digestive biscuits, butter cookies, cream \u0026 rusks.",
+          "IconEmoji": "\uD83C\uDF6A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Wheat Digestive High-Fiber Biscuits",
+            "Rich Butter Danish Cookies",
+            "Choco-Chip \u0026 Cream Biscuits",
+            "Crispy Elaichi Tea Rusks"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "room-living": {
+      "HubSlug": "room-living",
+      "HubName": "Room \u0026 Living",
+      "IconEmoji": "\uD83D\uDECB\uFE0F",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Room \u0026 Dorm Living",
+        "HeroSubtitle": "Bedding, study furniture, organizers, and cozy dorm room decor.",
+        "HeroPillText": "COMFORT DORM",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "rm_1",
+          "Name": "Bedding \u0026 Bed Sheets",
+          "Slug": "bedding-bed-sheets",
+          "Subtitle": "100% cotton twin XL sheets, fitted covers \u0026 pillowcase sets.",
+          "IconEmoji": "\uD83D\uDECF\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Twin XL Cotton Fitted Bed Sheets",
+            "All-Season Microfiber Comforters",
+            "Duvet Cover Sets with Pillowcases",
+            "Waterproof Mattress Protectors"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_2",
+          "Name": "Pillows \u0026 Cushions",
+          "Slug": "pillows-cushions",
+          "Subtitle": "Memory foam sleeping pillows, backrests \u0026 throw cushions.",
+          "IconEmoji": "\uD83E\uDEB6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Orthopedic Memory Foam Pillows",
+            "Microfiber Fluffy Bed Pillows",
+            "Reading Wedge Backrest Pillows",
+            "Decorative Throw Cushion Sets"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_3",
+          "Name": "Desk Lamps \u0026 Lighting",
+          "Slug": "desk-lamps-lighting",
+          "Subtitle": "Clamp-on LED lamps, fairy lights \u0026 warm ambient lighting.",
+          "IconEmoji": "\uD83D\uDCA1",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Dimmable LED Study Desk Lamps",
+            "USB Powered Warm Fairy String Lights",
+            "Motion Sensor Night Lights",
+            "Color-Changing RGB Room LED Strips"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_4",
+          "Name": "Storage Boxes \u0026 Baskets",
+          "Slug": "storage-boxes",
+          "Subtitle": "Collapsible fabric bins, underbed storage \u0026 plastic drawers.",
+          "IconEmoji": "\uD83D\uDCE6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Under-Bed Rolling Storage Bags",
+            "Collapsible Fabric Closet Bins",
+            "Clear Stackable Plastic Drawer Boxes",
+            "Over-the-Door Shoe Organizers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_5",
+          "Name": "Laundry Hampers \u0026 Bags",
+          "Slug": "laundry-hampers",
+          "Subtitle": "Pop-up mesh laundry baskets, backpack hampers \u0026 dryer balls.",
+          "IconEmoji": "\uD83E\uDDFA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Heavy-Duty Backpack Laundry Bags",
+            "Collapsible Mesh Laundry Hampers",
+            "Wool Dryer Balls for Soft Clothes",
+            "Mesh Delicates Washing Bags"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_6",
+          "Name": "Study Desks \u0026 Chairs",
+          "Slug": "study-desks-chairs",
+          "Subtitle": "Ergonomic mesh chairs, foldable study tables \u0026 lap desks.",
+          "IconEmoji": "\uD83E\uDE91",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Ergonomic Lumbar Mesh Office Chairs",
+            "Foldable Bed Laptop Lap Desks",
+            "Compact Dorm Study Writing Tables",
+            "Memory Foam Seat \u0026 Backrest Cushions"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_7",
+          "Name": "Wall Decor \u0026 Clocks",
+          "Slug": "wall-decor-clocks",
+          "Subtitle": "Inspirational posters, cork notice boards \u0026 silent clocks.",
+          "IconEmoji": "\uD83D\uDDBC\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Cork Bulletin \u0026 Felt Pin Boards",
+            "Silent Sweep Minimalist Wall Clocks",
+            "Motivational Framed Poster Sets",
+            "Removable Damage-Free Command Hooks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_8",
+          "Name": "Rugs \u0026 Door Mats",
+          "Slug": "rugs-mats",
+          "Subtitle": "Non-slip bedside shaggy rugs \u0026 absorbent bathroom mats.",
+          "IconEmoji": "\uD83E\uDDF6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Soft Fluffy Bedside Shag Rugs",
+            "Memory Foam Water Absorbent Bath Mats",
+            "Heavy-Duty Welcome Door Mats",
+            "Geometric Printed Area Rugs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_9",
+          "Name": "Curtains \u0026 Window Blinds",
+          "Slug": "curtains-blinds",
+          "Subtitle": "Blackout thermal curtains and sheer window panels.",
+          "IconEmoji": "\uD83E\uDE9F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "100% Blackout Thermal Grommet Curtains",
+            "Semi-Sheer White Sunlight Panels",
+            "Tension Curtain Rods (No Drilling)"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "rm_10",
+          "Name": "Room Air \u0026 Fragrance",
+          "Slug": "room-fragrance",
+          "Subtitle": "Ultrasonic aroma diffusers, scented soy candles \u0026 sprays.",
+          "IconEmoji": "\uD83D\uDD6F\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Ultrasonic Essential Oil Diffusers",
+            "Aromatherapy Soy Wax Scented Candles",
+            "Natural Reed Diffuser Sticks",
+            "Odor Eliminating Room Sprays"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "story-books": {
+      "HubSlug": "story-books",
+      "HubName": "Story Books",
+      "IconEmoji": "\uD83D\uDCDA",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "BooksFlix Library \u0026 Story Books",
+        "HeroSubtitle": "Fiction, literature, academic reads, and bestselling campus paperbacks.",
+        "HeroPillText": "CAMPUS LIBRARY",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "sb_1",
+          "Name": "Campus \u0026 YA Fiction",
+          "Slug": "campus-ya-fiction",
+          "Subtitle": "Coming-of-age, university drama \u0026 student romance.",
+          "IconEmoji": "\uD83D\uDCD6",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "University Campus Life Fiction",
+            "Young Adult Bestsellers",
+            "Coming-of-Age Classics",
+            "College Romance \u0026 Drama"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_2",
+          "Name": "Mystery \u0026 Thrillers",
+          "Slug": "mystery-thrillers",
+          "Subtitle": "Psychological suspense, detective whodunits \u0026 crime fiction.",
+          "IconEmoji": "\uD83D\uDD0D",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Psychological Suspense Thrillers",
+            "Classic Detective Murder Mysteries",
+            "Legal \u0026 Espionage Fiction",
+            "Dark Academia Campus Thrillers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_3",
+          "Name": "Sci-Fi \u0026 Fantasy",
+          "Slug": "scifi-fantasy",
+          "Subtitle": "Dystopian epics, space operas \u0026 high-magic worlds.",
+          "IconEmoji": "\uD83D\uDE80",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Epic Fantasy Sagas",
+            "Space Opera \u0026 Hard Sci-Fi",
+            "Dystopian \u0026 Post-Apocalyptic",
+            "Mythological Fiction \u0026 Legends"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_4",
+          "Name": "Self-Growth \u0026 Habits",
+          "Slug": "self-growth-habits",
+          "Subtitle": "Atomic habits, productivity, focus \u0026 mental wellness.",
+          "IconEmoji": "\uD83E\uDDE0",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Habit Formation \u0026 Discipline",
+            "Focus, Deep Work \u0026 Time Management",
+            "Mindset, Stoicism \u0026 Philosophy",
+            "Financial Literacy for Students"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_5",
+          "Name": "Biographies \u0026 True Stories",
+          "Slug": "biographies-memoirs",
+          "Subtitle": "Memoirs of visionaries, scientists, leaders \u0026 changemakers.",
+          "IconEmoji": "\uD83D\uDC64",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Tech Founders \u0026 Innovators",
+            "Historical Leaders \u0026 Statesmen",
+            "Inspiring Female Memoirs",
+            "Adventures \u0026 True Survival Stories"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_6",
+          "Name": "Manga \u0026 Graphic Novels",
+          "Slug": "manga-graphic-novels",
+          "Subtitle": "Shonen, seinen, Marvel/DC comics \u0026 illustrated classics.",
+          "IconEmoji": "\uD83C\uDFA8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Bestselling Shonen Manga Series",
+            "Award-Winning Graphic Memoirs",
+            "Superhero Comic Books",
+            "Light Novels with Illustrations"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_7",
+          "Name": "World Classics \u0026 Literature",
+          "Slug": "world-classics",
+          "Subtitle": "Shakespeare, Tolstoy, Orwell, Austen \u0026 timeless literary prose.",
+          "IconEmoji": "\uD83C\uDFDB\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Penguin Classics Collection",
+            "Victorian \u0026 Romantic Era Fiction",
+            "Russian Philosophical Literature",
+            "Modern 20th Century Classics"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_8",
+          "Name": "Business, Tech \u0026 Economics",
+          "Slug": "business-economics",
+          "Subtitle": "Startups, economics, behavioral finance \u0026 venture capital.",
+          "IconEmoji": "\uD83D\uDCC8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Startup Building \u0026 Zero to One",
+            "Macroeconomics \u0026 World Trade",
+            "Behavioral Economics \u0026 Psychology",
+            "Leadership \u0026 Team Management"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_9",
+          "Name": "Poetry \u0026 Essays",
+          "Slug": "poetry-essays",
+          "Subtitle": "Contemporary verse, classical poetry anthologies \u0026 essay collections.",
+          "IconEmoji": "\u270D\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Modern Spoken Word \u0026 Verse",
+            "Classic Romantic Poetry Collections",
+            "Philosophical \u0026 Critical Essays",
+            "Letters \u0026 Journals of Famous Authors"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sb_10",
+          "Name": "Academic \u0026 Test Prep",
+          "Slug": "academic-test-prep",
+          "Subtitle": "GRE, GMAT, IELTS, TOEFL \u0026 international university study manuals.",
+          "IconEmoji": "\uD83D\uDCDD",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Official GRE \u0026 GMAT Prep Guides",
+            "IELTS \u0026 TOEFL Practice Tests",
+            "University English \u0026 Grammar Manuals",
+            "Academic Writing \u0026 Research Guides"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "premium-hub": {
+      "HubSlug": "premium-hub",
+      "HubName": "Premium Hub",
+      "IconEmoji": "\u2B50",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Premium \u0026 Luxury Hub",
+        "HeroSubtitle": "Signature accessories, luxury luggage, executive tech, and VIP campus living.",
+        "HeroPillText": "EXECUTIVE TIER",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "prm_1",
+          "Name": "Luxury Luggage",
+          "Slug": "luxury-luggage",
+          "Subtitle": "Anodized aluminum spinners \u0026 German engineered carry-ons.",
+          "IconEmoji": "\uD83E\uDDF3",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "Aluminum Hard Shell Trolleys",
+            "Ballistic Luxury Garment Spinners",
+            "Leather Trim Executive Carry-Ons",
+            "Luggage Sets with Lifetime Warranty"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_2",
+          "Name": "Executive Tech",
+          "Slug": "executive-tech",
+          "Subtitle": "Titanium ultrabooks, noise-canceling headsets \u0026 premium GaN docks.",
+          "IconEmoji": "\uD83D\uDCBB",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "High-End Carbon Fiber Laptops",
+            "Bose \u0026 Sony Flagship Over-Ear ANC",
+            "Thunderbolt 4 Docking Stations",
+            "Precision 4K UHD Webcams"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_3",
+          "Name": "Signature Chronographs",
+          "Slug": "signature-watches",
+          "Subtitle": "Automatic mechanical movements \u0026 sapphire crystal timepieces.",
+          "IconEmoji": "\u231A",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Swiss Movement Automatic Watches",
+            "Sapphire Glass Chronographs",
+            "Titanium Sports Diver Watches",
+            "Italian Handcrafted Watch Cases"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_4",
+          "Name": "Designer Sunglasses",
+          "Slug": "designer-sunglasses",
+          "Subtitle": "Ray-Ban, Oakley, Tom Ford \u0026 luxury polarized shades.",
+          "IconEmoji": "\uD83D\uDD76\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Ray-Ban Polarized Wayfarers \u0026 Aviators",
+            "Oakley Prizm High-Performance Shades",
+            "Handmade Italian Acetate Frames",
+            "Titanium Lightweight Sunglasses"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_5",
+          "Name": "Full-Grain Leather Goods",
+          "Slug": "leather-goods",
+          "Subtitle": "Handcrafted Tuscan leather messenger bags \u0026 bifold wallets.",
+          "IconEmoji": "\uD83D\uDCBC",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Full-Grain Leather Briefcases",
+            "Vegetable-Tanned Bifold Wallets",
+            "Handmade Leather Belts",
+            "Passport Travel Covers \u0026 Tags"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_6",
+          "Name": "Luxury Apparel",
+          "Slug": "luxury-apparel",
+          "Subtitle": "Pure cashmere sweaters, merino wool overcoats \u0026 tailored shirts.",
+          "IconEmoji": "\uD83E\uDDE5",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "100% Mongolian Cashmere Sweaters",
+            "Merino Wool Winter Overcoats",
+            "Egyptian Giza Cotton Dress Shirts",
+            "Hand-Tailored Blazers"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_7",
+          "Name": "Fine Writing Instruments",
+          "Slug": "fine-writing",
+          "Subtitle": "Fountain pens, gold-plated nibs \u0026 leather journal folios.",
+          "IconEmoji": "\u2712\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Parker \u0026 Cross Gold-Plated Fountain Pens",
+            "Refillable Rollerball Signature Pens",
+            "Handmade Leather Journal Folios",
+            "Archival Calligraphy Inks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_8",
+          "Name": "VIP Travel Amenities",
+          "Slug": "vip-travel",
+          "Subtitle": "Cashmere flight blankets, memory foam suites \u0026 leather organizers.",
+          "IconEmoji": "\u2708",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Pure Cashmere Travel Blankets",
+            "Ergonomic 360\u00B0 Flight Sleep Suites",
+            "RFID Travel Jewelry Vaults",
+            "Designer Noise-Canceling Sleep Bands"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_9",
+          "Name": "Luxury Grooming",
+          "Slug": "luxury-grooming",
+          "Subtitle": "Safety razors, badger hair brushes \u0026 niche fragrances.",
+          "IconEmoji": "\uD83D\uDC88",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Double-Edge Safety Razor Sets",
+            "Silvertip Badger Shaving Brushes",
+            "Niche Artisanal Eau de Parfums",
+            "Botanical Beard Conditioning Elixirs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "prm_10",
+          "Name": "VIP Student Starter Packs",
+          "Slug": "vip-starter-packs",
+          "Subtitle": "Curated luxury bundles for international university starters.",
+          "IconEmoji": "\uD83C\uDF81",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Executive Master\u0027s Degree Welcome Kit",
+            "Global Scholar Tech \u0026 Travel Pack",
+            "Gold Edition Campus Comfort Suite"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "gaming-hub": {
+      "HubSlug": "gaming-hub",
+      "HubName": "Gaming Hub",
+      "IconEmoji": "\uD83C\uDFAE",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Gaming Hardware \u0026 Ecosystem",
+        "HeroSubtitle": "PlayStation, Xbox, Nintendo, handheld PCs, and pro esports gaming gear.",
+        "HeroPillText": "PRO GAMER",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "gm_1",
+          "Name": "PlayStation",
+          "Slug": "playstation",
+          "Subtitle": "PS5 Slim, DualSense controllers \u0026 games.",
+          "IconEmoji": "\uD83C\uDFAE",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "PS5 Consoles (Disc \u0026 Digital)",
+            "DualSense Wireless Controllers",
+            "PS5 Exclusive Game Discs",
+            "Pulse 3D Audio Headsets"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_2",
+          "Name": "Xbox",
+          "Slug": "xbox",
+          "Subtitle": "Xbox Series X, Series S \u0026 Game Pass.",
+          "IconEmoji": "\uD83D\uDFE2",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "Xbox Series X (1TB 4K)",
+            "Xbox Series S (512GB/1TB)",
+            "Xbox Wireless Controllers",
+            "Seagate Storage Expansion Cards"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_3",
+          "Name": "Nintendo",
+          "Slug": "nintendo",
+          "Subtitle": "Nintendo Switch OLED, Lite \u0026 Joy-Cons.",
+          "IconEmoji": "\uD83D\uDD34",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "Nintendo Switch OLED Model",
+            "Nintendo Switch Lite Compact",
+            "Joy-Con Pairs \u0026 Pro Controller",
+            "Switch Carrying Cases \u0026 Grips"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_4",
+          "Name": "Steam Deck",
+          "Slug": "steam-deck",
+          "Subtitle": "Valve Steam Deck OLED \u0026 gaming docks.",
+          "IconEmoji": "\uD83D\uDD79\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Steam Deck OLED 512GB \u0026 1TB",
+            "USB-C Multi-Display Docks",
+            "Protective Armor Grip Cases",
+            "High-Speed MicroSD Cards"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_5",
+          "Name": "VR Gaming",
+          "Slug": "vr-gaming",
+          "Subtitle": "Meta Quest 3, PS VR2 \u0026 VR straps.",
+          "IconEmoji": "\uD83E\uDD7D",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Meta Quest 3 All-in-One Headsets",
+            "PlayStation VR2 Horizon Bundle",
+            "Elite Battery Head Straps",
+            "VR Lens Protectors \u0026 Prescription Lenses"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_6",
+          "Name": "Steering Wheels",
+          "Slug": "steering-wheels",
+          "Subtitle": "Force feedback racing wheels \u0026 pedals.",
+          "IconEmoji": "\uD83C\uDFCE\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Logitech G29 \u0026 G923 TrueForce",
+            "Thrustmaster T300RS Force Feedback",
+            "Manual 6-Speed Shifter Add-ons",
+            "Foldable Wheel Stand Rigs"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_7",
+          "Name": "Preloaded Consoles",
+          "Slug": "preloaded-consoles",
+          "Subtitle": "Plug \u0026 play retro arcade sticks with 20K games.",
+          "IconEmoji": "\uD83D\uDD79\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "4K HDMI Wireless Retro Sticks",
+            "Pandora Box Multi-Game Arcades",
+            "Classic 8-Bit \u0026 16-Bit Nostalgia Boxes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_8",
+          "Name": "ASUS ROG",
+          "Slug": "asus-rog",
+          "Subtitle": "ROG Ally handhelds, gaming laptops \u0026 peripherals.",
+          "IconEmoji": "\uD83D\uDCBB",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "ROG Ally Z1 Extreme Handhelds",
+            "ROG Strix \u0026 Zephyrus Laptops",
+            "ROG Wireless Gaming Mice \u0026 Keyboards"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_9",
+          "Name": "Lenovo Legion",
+          "Slug": "lenovo-legion",
+          "Subtitle": "Legion Go handhelds \u0026 gaming towers.",
+          "IconEmoji": "\uD83D\uDDA5\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "Lenovo Legion Go 8.8\u0022 Handheld",
+            "Legion Pro 5 \u0026 7 Series Laptops",
+            "Legion H500 Pro Gaming Headsets"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_10",
+          "Name": "Retro Gaming Arcade",
+          "Slug": "retro-gaming-arcade",
+          "Subtitle": "Tabletop bartop arcade cabinets \u0026 Game Boys.",
+          "IconEmoji": "\uD83D\uDC7E",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Anbernic Portable Handhelds",
+            "Miyoo Mini Plus Retro Players",
+            "Tabletop Arcade 2-Player Machines"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_11",
+          "Name": "Game Projectors",
+          "Slug": "game-projector",
+          "Subtitle": "Ultra-low latency 120Hz gaming projectors.",
+          "IconEmoji": "\uD83D\uDCFD\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 11,
+          "IsActive": true,
+          "Subcategories": [
+            "Full HD Low-Lag LED Projectors",
+            "4K HDR Smart Gaming Projectors",
+            "Portable Battery Camping Projectors"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "gm_12",
+          "Name": "Controllers \u0026 Gamepads",
+          "Slug": "controllers-and-gamepads",
+          "Subtitle": "Hall-effect wireless gamepads for PC \u0026 phone.",
+          "IconEmoji": "\uD83C\uDFAE",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 12,
+          "IsActive": true,
+          "Subcategories": [
+            "Hall Effect Anti-Drift Wireless Gamepads",
+            "Mobile Phone Telescopic Controllers",
+            "Fight Sticks for Fighting Games"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    },
+    "sports-hub": {
+      "HubSlug": "sports-hub",
+      "HubName": "Sports Hub",
+      "IconEmoji": "\u26BD",
+      "IsEnabled": true,
+      "Hero": {
+        "HeroTitle": "Sports \u0026 Fitness Hub",
+        "HeroSubtitle": "Tournament sports gear, fitness equipment, athletic apparel \u0026 workout kits.",
+        "HeroPillText": "CAMPUS ATHLETE",
+        "HeroImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+        "IsUploadingSoon": true,
+        "FestivalThemeEnabled": false,
+        "FestivalThemeText": "",
+        "TrustBadges": [
+          {
+            "Icon": "\u2B50",
+            "Title": "Quality Products",
+            "Subtitle": "Handpicked for Students"
+          },
+          {
+            "Icon": "\uD83D\uDCE6",
+            "Title": "Affordable Bundles",
+            "Subtitle": "Save More, Study More"
+          },
+          {
+            "Icon": "\uD83D\uDD12",
+            "Title": "Secure Checkout",
+            "Subtitle": "Multiple Payment Options"
+          },
+          {
+            "Icon": "\uD83D\uDE9A",
+            "Title": "Fast \u0026 Reliable Delivery",
+            "Subtitle": "To Your Doorstep"
+          }
+        ]
+      },
+      "Categories": [
+        {
+          "Id": "sp_1",
+          "Name": "Cricket",
+          "Slug": "cricket",
+          "Subtitle": "Bats, balls, pads \u0026 full match kits.",
+          "IconEmoji": "\uD83C\uDFCF",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 1,
+          "IsActive": true,
+          "Subcategories": [
+            "English \u0026 Kashmir Willow Bats",
+            "Leather \u0026 Tennis Match Balls",
+            "Batting Legguards \u0026 Gloves",
+            "Helmets \u0026 Safety Guards",
+            "Complete Cricket Wheelie Kits"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_2",
+          "Name": "Football",
+          "Slug": "football",
+          "Subtitle": "FIFA certified balls, cleats \u0026 shin guards.",
+          "IconEmoji": "\u26BD",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 2,
+          "IsActive": true,
+          "Subcategories": [
+            "FIFA Certified Match \u0026 Training Balls",
+            "Firm Ground \u0026 Turf Football Cleats",
+            "Shin Guards \u0026 Goalkeeper Gloves",
+            "Team Bibs \u0026 Training Agility Cones"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_3",
+          "Name": "Badminton",
+          "Slug": "badminton",
+          "Subtitle": "Carbon rackets, shuttlecocks \u0026 grips.",
+          "IconEmoji": "\uD83C\uDFF8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 3,
+          "IsActive": true,
+          "Subcategories": [
+            "High-Modulus Carbon Rackets",
+            "Feather \u0026 Nylon Shuttlecocks",
+            "Non-Marking Court Shoes",
+            "Racket Kit Bags \u0026 Grip Tapes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_4",
+          "Name": "Gym \u0026 Fitness",
+          "Slug": "gym-fitness",
+          "Subtitle": "Dumbbells, resistance bands \u0026 pull-up bars.",
+          "IconEmoji": "\uD83C\uDFCB\uFE0F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 4,
+          "IsActive": true,
+          "Subcategories": [
+            "Adjustable Dumbbells \u0026 Kettlebells",
+            "11-Piece Workout Resistance Bands",
+            "Doorway Heavy-Duty Pull-Up Bars",
+            "High-Density Foam Yoga Exercise Mats"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_5",
+          "Name": "Basketball \u0026 Volleyball",
+          "Slug": "basketball-volleyball",
+          "Subtitle": "Official size 7 balls, nets \u0026 knee pads.",
+          "IconEmoji": "\uD83C\uDFC0",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 5,
+          "IsActive": true,
+          "Subcategories": [
+            "Official Size 7 Indoor/Outdoor Basketballs",
+            "Tournament Touch Volleyballs",
+            "Thick Sponge Protective Knee Pads",
+            "Ball Pumps \u0026 Pressure Gauges"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_6",
+          "Name": "Tennis \u0026 Table Tennis",
+          "Slug": "tennis-table-tennis",
+          "Subtitle": "Graphite rackets, ping pong paddles \u0026 balls.",
+          "IconEmoji": "\uD83C\uDFBE",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 6,
+          "IsActive": true,
+          "Subcategories": [
+            "Pro Graphite Tennis Rackets",
+            "3-Star ITTF Table Tennis Paddles",
+            "Pressure Tennis Balls",
+            "Portable Retractable Ping Pong Nets"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_7",
+          "Name": "Sports Footwear",
+          "Slug": "sports-footwear",
+          "Subtitle": "Running trainers, turf shoes \u0026 court sneakers.",
+          "IconEmoji": "\uD83D\uDC5F",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 7,
+          "IsActive": true,
+          "Subcategories": [
+            "Road \u0026 Campus Running Shoes",
+            "Turf Football \u0026 Cricket Spikes",
+            "Non-Marking Indoor Badminton Shoes",
+            "Trail Hiking \u0026 Walking Shoes"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_8",
+          "Name": "Athletic Wear",
+          "Slug": "athletic-wear",
+          "Subtitle": "Quick-dry jerseys, compression shorts \u0026 track pants.",
+          "IconEmoji": "\uD83C\uDFBD",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 8,
+          "IsActive": true,
+          "Subcategories": [
+            "Quick-Dry Moisture-Wicking T-Shirts",
+            "Compression Tights \u0026 Base Layers",
+            "Training Track Pants \u0026 Joggers",
+            "Sports Bras \u0026 Workout Tank Tops"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_9",
+          "Name": "Swimming",
+          "Slug": "swimming",
+          "Subtitle": "Anti-fog goggles, silicone caps \u0026 earplugs.",
+          "IconEmoji": "\uD83C\uDFCA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 9,
+          "IsActive": true,
+          "Subcategories": [
+            "UV-Protected Anti-Fog Swimming Goggles",
+            "Durable Silicone Swim Caps",
+            "Quick-Dry Microfiber Pool Towels",
+            "Waterproof Swimming Backpacks"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_10",
+          "Name": "Sports Bags",
+          "Slug": "sports-bags",
+          "Subtitle": "Kit bags, boot compartments \u0026 gym duffles.",
+          "IconEmoji": "\uD83C\uDF92",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 10,
+          "IsActive": true,
+          "Subcategories": [
+            "Gym Duffle Bags with Shoe Compartment",
+            "Multipurpose Sports Equipment Backpacks",
+            "Racket Dual-Compartment Bags"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_11",
+          "Name": "Yoga \u0026 Recovery",
+          "Slug": "yoga-recovery",
+          "Subtitle": "Foam rollers, massage guns \u0026 stretch blocks.",
+          "IconEmoji": "\uD83E\uDDD8",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 11,
+          "IsActive": true,
+          "Subcategories": [
+            "Deep Tissue Percussion Massage Guns",
+            "High-Density Muscle Foam Rollers",
+            "EVA Yoga Blocks \u0026 Stretch Straps",
+            "Acupressure Foot Massage Mats"
+          ],
+          "ImportantNote": ""
+        },
+        {
+          "Id": "sp_12",
+          "Name": "Outdoor \u0026 Trekking",
+          "Slug": "outdoor-trekking",
+          "Subtitle": "Trekking poles, hydration packs \u0026 compasses.",
+          "IconEmoji": "\u26FA",
+          "ImageUrl": "/images/study-hub/test-pic-placeholder.svg",
+          "IsUploadingSoon": true,
+          "DisplayOrder": 12,
+          "IsActive": true,
+          "Subcategories": [
+            "Shock-Absorbing Carbon Trekking Poles",
+            "2L Hydration Bladder Backpacks",
+            "LED Rechargeable Headlamps",
+            "Compact Pocket Compasses \u0026 Whistles"
+          ],
+          "ImportantNote": ""
+        }
+      ]
+    }
+  }
+}

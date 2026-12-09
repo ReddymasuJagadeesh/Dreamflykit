@@ -1,0 +1,733 @@
+@model Dreamflykit.Application.CategoryExplore.Models.CategoryExploreHubDto
+@{
+    Layout = "_AdminLayout";
+    var allHubs = ViewBag.AllHubs as List<Dreamflykit.Application.CategoryExplore.Models.CategoryExploreHubDto> ?? new();
+    var activeSlug = ViewBag.ActiveHubSlug as string ?? Model?.HubSlug ?? "study-essentials";
+}
+
+<div class="dk-admin-content-container">
+
+    <!-- Header -->
+    <div class="dk-admin-page-header">
+        <div>
+            <div class="dk-admin-breadcrumb">
+                <a href="/Admin/Dashboard">Dashboard</a>
+                <span>/</span>
+                <span>Category Explore Settings</span>
+            </div>
+            <h1 class="dk-admin-title">🧭 Universal Category Explore Management</h1>
+            <p class="dk-admin-subtitle">Configure Common Hero Banners, Explore Pills, and Left-Sidebar Subcategories across all 15 student categories.</p>
+        </div>
+        <div class="dk-admin-header-actions">
+            @if (Model != null && Model.Categories.Count > 0)
+            {
+                <a href="/category/@Model.HubSlug/@Model.Categories.First().Slug" target="_blank" class="dk-btn dk-btn-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    View Live Explore Page
+                </a>
+            }
+            <button type="button" class="dk-btn dk-btn-primary" onclick="saveCategoryExploreHub()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save All Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- 15 Hub Switcher Tabs Strip -->
+    <div class="dk-explore-hub-tabs">
+        @foreach (var h in allHubs)
+        {
+            var isCurrent = string.Equals(h.HubSlug, activeSlug, StringComparison.OrdinalIgnoreCase);
+            <a href="/Admin/CategoryExplore?hubSlug=@h.HubSlug"
+               class="dk-hub-tab-chip @(isCurrent ? "active" : "")">
+                <span class="dk-tab-emoji">@h.IconEmoji</span>
+                <span class="dk-tab-name">@h.HubName</span>
+                <span class="dk-tab-count">@h.Categories.Count</span>
+            </a>
+        }
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="dk-alert dk-alert-warning">
+            Hub configuration not found. Please click below to initialize factory defaults.
+            <button class="dk-btn dk-btn-sm dk-btn-primary" onclick="resetDefaults('')">Initialize Defaults</button>
+        </div>
+    }
+    else
+    {
+        <form id="categoryExploreForm" onsubmit="event.preventDefault(); saveCategoryExploreHub();">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hubSlug" value="@Model.HubSlug" />
+            <input type="hidden" id="hubName" value="@Model.HubName" />
+            <input type="hidden" id="hubIconEmoji" value="@Model.IconEmoji" />
+
+            <!-- ==========================================
+                 CARD 1: COMMON HERO BANNER & TRUST BADGES
+            =========================================== -->
+            <div class="dk-card mb-4">
+                <div class="dk-card-header">
+                    <div>
+                        <h2 class="dk-card-title">1. Common Top Hero Banner &amp; Trust Highlights</h2>
+                        <p class="dk-card-subtitle">Displayed at the top of the Explore page for @Model.HubName when any category is selected.</p>
+                    </div>
+                    <span class="dk-badge dk-badge-blue">@Model.HubName Hub</span>
+                </div>
+
+                <div class="dk-card-body">
+                    <div class="dk-grid-2">
+                        <div class="dk-form-group">
+                            <label class="dk-label" for="heroTitle">Hero Title</label>
+                            <input type="text" id="heroTitle" class="dk-input" value="@Model.Hero.HeroTitle" placeholder="e.g. @Model.HubName" />
+                        </div>
+                        <div class="dk-form-group">
+                            <label class="dk-label" for="heroPillText">Pill Badge Text</label>
+                            <input type="text" id="heroPillText" class="dk-input" value="@Model.Hero.HeroPillText" placeholder="e.g. @Model.HubName.ToUpperInvariant()" />
+                        </div>
+                    </div>
+
+                    <div class="dk-form-group">
+                        <label class="dk-label" for="heroSubtitle">Hero Subtitle</label>
+                        <input type="text" id="heroSubtitle" class="dk-input" value="@Model.Hero.HeroSubtitle" placeholder="e.g. Verified university student supplies, study tools & campus gear." />
+                    </div>
+
+                    <!-- Hero Image & Upload -->
+                    <div class="dk-form-group">
+                        <label class="dk-label">Hero Right-Side Image</label>
+                        <div class="dk-img-upload-box">
+                            <div class="dk-img-preview-wrap">
+                                <img id="heroImgPreview" src="@Model.Hero.HeroImageUrl" alt="Hero Preview" onerror="this.src='/images/study-hub/test-pic-placeholder.svg';" />
+                            </div>
+                            <div class="dk-img-upload-controls">
+                                <input type="text" id="heroImageUrl" class="dk-input" value="@Model.Hero.HeroImageUrl" placeholder="/images/... or https://..." onchange="document.getElementById('heroImgPreview').src = this.value;" />
+                                <div class="dk-upload-row">
+                                    <input type="file" id="heroImageFileInput" accept="image/*" style="display:none;" onchange="uploadImageAsync(this, 'heroImageUrl', 'heroImgPreview')" />
+                                    <button type="button" class="dk-btn dk-btn-secondary dk-btn-sm" onclick="document.getElementById('heroImageFileInput').click();">
+                                        📁 Upload Image
+                                    </button>
+                                    <label class="dk-checkbox-label">
+                                        <input type="checkbox" id="heroIsUploadingSoon" @(Model.Hero.IsUploadingSoon ? "checked" : "") />
+                                        <span>Show "TEST PIC / Uploading Soon" Placeholder</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Festival Theme Options -->
+                    <div class="dk-festival-box">
+                        <div class="dk-flex-between">
+                            <div>
+                                <strong class="dk-festive-label">Diwali / Festive Theme Mode</strong>
+                                <p class="dk-festive-hint">Applies warm gold/red celebratory gradient, glowing border &amp; traditional Diya animations.</p>
+                            </div>
+                            <label class="dk-switch">
+                                <input type="checkbox" id="heroFestivalThemeEnabled" @(Model.Hero.FestivalThemeEnabled ? "checked" : "") />
+                                <span class="dk-slider round"></span>
+                            </label>
+                        </div>
+                        <div class="dk-form-group mt-2">
+                            <label class="dk-label" for="heroFestivalThemeText">Festive Banner Text</label>
+                            <input type="text" id="heroFestivalThemeText" class="dk-input" value="@Model.Hero.FestivalThemeText" placeholder="e.g. DIWALI SPECIAL • FESTIVAL OF LEARNING" />
+                        </div>
+                    </div>
+
+                    <!-- Trust Highlights Bar (4 Badges) -->
+                    <h3 class="dk-subhead-title mt-4">4 Bottom Trust Highlights</h3>
+                    <div class="dk-grid-4" id="trustBadgesContainer">
+                        @for (var b = 0; b < 4; b++)
+                        {
+                            var badge = (Model.Hero.TrustBadges != null && Model.Hero.TrustBadges.Count > b)
+                                ? Model.Hero.TrustBadges[b]
+                                : new Dreamflykit.Application.CategoryExplore.Models.CategoryExploreTrustBadgeDto();
+                            <div class="dk-badge-edit-card" data-badge-index="@b">
+                                <div class="dk-form-group mb-1">
+                                    <label class="dk-label-xs">Icon Emoji</label>
+                                    <input type="text" class="dk-input dk-input-sm badge-icon" value="@badge.Icon" placeholder="⭐" />
+                                </div>
+                                <div class="dk-form-group mb-1">
+                                    <label class="dk-label-xs">Title</label>
+                                    <input type="text" class="dk-input dk-input-sm badge-title" value="@badge.Title" placeholder="Quality Products" />
+                                </div>
+                                <div class="dk-form-group mb-0">
+                                    <label class="dk-label-xs">Subtitle</label>
+                                    <input type="text" class="dk-input dk-input-sm badge-subtitle" value="@badge.Subtitle" placeholder="Handpicked for Students" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 CARD 2: CATEGORIES & SUBCATEGORIES MANAGER
+            =========================================== -->
+            <div class="dk-card mb-4">
+                <div class="dk-card-header">
+                    <div>
+                        <h2 class="dk-card-title">2. Categories &amp; Subcategories Manager</h2>
+                        <p class="dk-card-subtitle">Manage the explore pills, left-sidebar subcategory filters, student advice notes, and product mappings.</p>
+                    </div>
+                    <button type="button" class="dk-btn dk-btn-sm dk-btn-primary" onclick="addNewCategoryRow()">
+                        + Add New Category
+                    </button>
+                </div>
+
+                <div class="dk-card-body">
+                    <div id="categoriesListContainer" class="dk-cat-list-container">
+                        @for (var i = 0; i < Model.Categories.Count; i++)
+                        {
+                            var cat = Model.Categories[i];
+                            <div class="dk-cat-accordion-card" id="catRow_@i" data-cat-index="@i">
+                                <div class="dk-cat-accordion-header" onclick="toggleAccordion('catBody_@i')">
+                                    <div class="dk-cat-head-left">
+                                        <span class="dk-drag-handle">☰</span>
+                                        <span class="dk-cat-emoji-badge">@cat.IconEmoji</span>
+                                        <strong class="dk-cat-name-heading">@cat.Name</strong>
+                                        <span class="dk-cat-sub-count">(@cat.Subcategories.Count subcategories)</span>
+                                    </div>
+                                    <div class="dk-cat-head-right">
+                                        <span class="dk-badge @(cat.IsActive ? "dk-badge-green" : "dk-badge-gray")">
+                                            @(cat.IsActive ? "Active" : "Hidden")
+                                        </span>
+                                        <button type="button" class="dk-btn-icon-del" onclick="event.stopPropagation(); removeCategoryRow('catRow_@i');" title="Delete category">&times;</button>
+                                    </div>
+                                </div>
+
+                                <div class="dk-cat-accordion-body" id="catBody_@i">
+                                    <input type="hidden" class="cat-id" value="@cat.Id" />
+                                    <div class="dk-grid-3">
+                                        <div class="dk-form-group">
+                                            <label class="dk-label">Category Name</label>
+                                            <input type="text" class="dk-input cat-name" value="@cat.Name" placeholder="e.g. Stationery & Study Supplies" oninput="updateCatHeading(this, 'catRow_@i')" />
+                                        </div>
+                                        <div class="dk-form-group">
+                                            <label class="dk-label">Slug (URL)</label>
+                                            <input type="text" class="dk-input cat-slug" value="@cat.Slug" placeholder="e.g. stationery-study-supplies" />
+                                        </div>
+                                        <div class="dk-form-group">
+                                            <label class="dk-label">Icon Emoji</label>
+                                            <input type="text" class="dk-input cat-emoji" value="@cat.IconEmoji" placeholder="✏️" />
+                                        </div>
+                                    </div>
+
+                                    <div class="dk-form-group">
+                                        <label class="dk-label">Subtitle / Description</label>
+                                        <input type="text" class="dk-input cat-subtitle" value="@cat.Subtitle" placeholder="Brief summary of items in this category" />
+                                    </div>
+
+                                    <div class="dk-grid-2">
+                                        <div class="dk-form-group">
+                                            <label class="dk-label">Display Order</label>
+                                            <input type="number" class="dk-input cat-order" value="@cat.DisplayOrder" />
+                                        </div>
+                                        <div class="dk-form-group dk-align-center-row">
+                                            <label class="dk-checkbox-label">
+                                                <input type="checkbox" class="cat-active" @(cat.IsActive ? "checked" : "") />
+                                                <span>Is Active (Visible in Explore Pill Bar)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Subcategories list (one per line) -->
+                                    <div class="dk-form-group">
+                                        <label class="dk-label">Subcategories Filter List (Enter one subcategory per line)</label>
+                                        <textarea class="dk-textarea cat-subcategories" rows="6" placeholder="Subcategory 1&#10;Subcategory 2&#10;Subcategory 3">@string.Join(Environment.NewLine, cat.Subcategories)</textarea>
+                                        <small class="dk-help-text">These appear with radio buttons in the left sidebar filter list when this category is selected.</small>
+                                    </div>
+
+                                    <!-- Student Advice Note -->
+                                    <div class="dk-form-group">
+                                        <label class="dk-label">Important Student Note (Optional yellow highlight card in sidebar)</label>
+                                        <textarea class="dk-textarea cat-note" rows="2" placeholder="e.g. University-approved notebooks and certified archival organizers.">@cat.ImportantNote</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Save and Factory Reset Buttons -->
+            <div class="dk-admin-footer-bar">
+                <button type="button" class="dk-btn dk-btn-danger-outline" onclick="resetDefaults('@Model.HubSlug')">
+                    ↺ Reset This Hub to Defaults
+                </button>
+                <div class="dk-footer-save-group">
+                    <span id="saveStatusMsg" class="dk-status-msg"></span>
+                    <button type="submit" class="dk-btn dk-btn-primary dk-btn-lg">
+                        Save All Changes
+                    </button>
+                </div>
+            </div>
+        </form>
+    }
+
+</div>
+
+<!-- Styles for Admin View -->
+<style>
+    .dk-explore-hub-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #334155;
+    }
+    .dk-hub-tab-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: #1e293b;
+        color: #94a3b8;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+    .dk-hub-tab-chip:hover {
+        background: #334155;
+        color: #f8fafc;
+    }
+    .dk-hub-tab-chip.active {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #38bdf8;
+        box-shadow: 0 0 12px rgba(2, 132, 199, 0.4);
+    }
+    .dk-tab-count {
+        background: rgba(0, 0, 0, 0.25);
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 11px;
+    }
+
+    .dk-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .dk-grid-3 {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 0.8fr;
+        gap: 16px;
+    }
+    .dk-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+    @@media (max-width: 900px) {
+        .dk-grid-2, .dk-grid-3, .dk-grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .dk-img-upload-box {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        background: #0f172a;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+    }
+    .dk-img-preview-wrap {
+        width: 100px;
+        height: 70px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #1e293b;
+        flex-shrink: 0;
+    }
+    .dk-img-preview-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .dk-img-upload-controls {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .dk-upload-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .dk-festival-box {
+        background: linear-gradient(135deg, rgba(153, 27, 27, 0.25) 0%, rgba(217, 119, 6, 0.25) 100%);
+        border: 1px solid #b45309;
+        border-radius: 10px;
+        padding: 16px;
+        margin-top: 16px;
+    }
+    .dk-festive-label {
+        font-size: 14px;
+        color: #fef08a;
+    }
+    .dk-festive-hint {
+        font-size: 12px;
+        color: #fde68a;
+        margin: 4px 0 0 0;
+    }
+
+    .dk-badge-edit-card {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 10px;
+    }
+    .dk-label-xs {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-bottom: 2px;
+        display: block;
+    }
+
+    .dk-cat-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .dk-cat-accordion-card {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .dk-cat-accordion-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #1e293b;
+        cursor: pointer;
+        user-select: none;
+    }
+    .dk-cat-head-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dk-drag-handle {
+        color: #64748b;
+        cursor: grab;
+    }
+    .dk-cat-emoji-badge {
+        font-size: 18px;
+    }
+    .dk-cat-name-heading {
+        color: #f8fafc;
+        font-size: 14.5px;
+    }
+    .dk-cat-sub-count {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+    .dk-cat-head-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .dk-btn-icon-del {
+        background: none;
+        border: none;
+        color: #ef4444;
+        font-size: 20px;
+        font-weight: 700;
+        cursor: pointer;
+        line-height: 1;
+    }
+    .dk-btn-icon-del:hover {
+        color: #f87171;
+    }
+    .dk-cat-accordion-body {
+        padding: 16px;
+        border-top: 1px solid #334155;
+    }
+
+    .dk-admin-footer-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0;
+        margin-top: 24px;
+        border-top: 1px solid #334155;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .dk-footer-save-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .dk-status-msg {
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .dk-status-success { color: #22c55e; }
+    .dk-status-error { color: #ef4444; }
+</style>
+
+<!-- Scripts for Admin View -->
+<script>
+    function toggleAccordion(bodyId) {
+        const body = document.getElementById(bodyId);
+        if (body) {
+            body.style.display = body.style.display === "none" ? "block" : "none";
+        }
+    }
+
+    function updateCatHeading(input, rowId) {
+        const row = document.getElementById(rowId);
+        if (row) {
+            const heading = row.querySelector(".dk-cat-name-heading");
+            if (heading) {
+                heading.textContent = input.value || "Untitled Category";
+            }
+        }
+    }
+
+    function removeCategoryRow(rowId) {
+        if (confirm("Are you sure you want to delete this category?")) {
+            const row = document.getElementById(rowId);
+            if (row) {
+                row.remove();
+            }
+        }
+    }
+
+    function addNewCategoryRow() {
+        const container = document.getElementById("categoriesListContainer");
+        const newIndex = container.children.length;
+        const rowId = "catRow_" + newIndex;
+        const bodyId = "catBody_" + newIndex;
+
+        const html = `
+            <div class="dk-cat-accordion-card" id="${rowId}" data-cat-index="${newIndex}">
+                <div class="dk-cat-accordion-header" onclick="toggleAccordion('${bodyId}')">
+                    <div class="dk-cat-head-left">
+                        <span class="dk-drag-handle">☰</span>
+                        <span class="dk-cat-emoji-badge">📁</span>
+                        <strong class="dk-cat-name-heading">New Category</strong>
+                        <span class="dk-cat-sub-count">(0 subcategories)</span>
+                    </div>
+                    <div class="dk-cat-head-right">
+                        <span class="dk-badge dk-badge-green">Active</span>
+                        <button type="button" class="dk-btn-icon-del" onclick="event.stopPropagation(); removeCategoryRow('${rowId}');">&times;</button>
+                    </div>
+                </div>
+                <div class="dk-cat-accordion-body" id="${bodyId}">
+                    <input type="hidden" class="cat-id" value="cat_${Date.now()}" />
+                    <div class="dk-grid-3">
+                        <div class="dk-form-group">
+                            <label class="dk-label">Category Name</label>
+                            <input type="text" class="dk-input cat-name" value="" placeholder="e.g. New Category Name" oninput="updateCatHeading(this, '${rowId}')" />
+                        </div>
+                        <div class="dk-form-group">
+                            <label class="dk-label">Slug (URL)</label>
+                            <input type="text" class="dk-input cat-slug" value="" placeholder="e.g. new-category-name" />
+                        </div>
+                        <div class="dk-form-group">
+                            <label class="dk-label">Icon Emoji</label>
+                            <input type="text" class="dk-input cat-emoji" value="📁" />
+                        </div>
+                    </div>
+                    <div class="dk-form-group">
+                        <label class="dk-label">Subtitle / Description</label>
+                        <input type="text" class="dk-input cat-subtitle" value="" placeholder="Brief summary of items" />
+                    </div>
+                    <div class="dk-grid-2">
+                        <div class="dk-form-group">
+                            <label class="dk-label">Display Order</label>
+                            <input type="number" class="dk-input cat-order" value="${newIndex + 1}" />
+                        </div>
+                        <div class="dk-form-group dk-align-center-row">
+                            <label class="dk-checkbox-label">
+                                <input type="checkbox" class="cat-active" checked />
+                                <span>Is Active</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="dk-form-group">
+                        <label class="dk-label">Subcategories Filter List (One per line)</label>
+                        <textarea class="dk-textarea cat-subcategories" rows="5" placeholder="Subcategory 1&#10;Subcategory 2"></textarea>
+                    </div>
+                    <div class="dk-form-group">
+                        <label class="dk-label">Important Student Note (Optional)</label>
+                        <textarea class="dk-textarea cat-note" rows="2" placeholder="Important student note..."></textarea>
+                    </div>
+                </div>
+            </div>`;
+        container.insertAdjacentHTML("beforeend", html);
+    }
+
+    function uploadImageAsync(fileInput, urlTargetId, previewImgId) {
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const hubSlug = document.getElementById("hubSlug")?.value || "";
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+
+        fetch("/Admin/CategoryExplore/UploadImage?hubSlug=" + encodeURIComponent(hubSlug), {
+            method: "POST",
+            headers: {
+                "RequestVerificationToken": token
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.url) {
+                document.getElementById(urlTargetId).value = data.url;
+                if (previewImgId) {
+                    document.getElementById(previewImgId).src = data.url;
+                }
+                showStatus("Image uploaded successfully!", true);
+            } else {
+                alert("Upload failed: " + (data.message || "Unknown error"));
+            }
+        })
+        .catch(err => {
+            alert("Upload error: " + err.message);
+        });
+    }
+
+    function saveCategoryExploreHub() {
+        const hubSlug = document.getElementById("hubSlug")?.value || "";
+        const hubName = document.getElementById("hubName")?.value || "";
+        const hubIconEmoji = document.getElementById("hubIconEmoji")?.value || "";
+
+        // Build Trust Badges
+        const trustBadges = [];
+        document.querySelectorAll(".dk-badge-edit-card").forEach(card => {
+            trustBadges.push({
+                Icon: card.querySelector(".badge-icon")?.value || "⭐",
+                Title: card.querySelector(".badge-title")?.value || "",
+                Subtitle: card.querySelector(".badge-subtitle")?.value || ""
+            });
+        });
+
+        // Build Hero DTO
+        const hero = {
+            HeroTitle: document.getElementById("heroTitle")?.value || "",
+            HeroSubtitle: document.getElementById("heroSubtitle")?.value || "",
+            HeroPillText: document.getElementById("heroPillText")?.value || "",
+            HeroImageUrl: document.getElementById("heroImageUrl")?.value || "",
+            IsUploadingSoon: document.getElementById("heroIsUploadingSoon")?.checked || false,
+            FestivalThemeEnabled: document.getElementById("heroFestivalThemeEnabled")?.checked || false,
+            FestivalThemeText: document.getElementById("heroFestivalThemeText")?.value || "",
+            TrustBadges: trustBadges
+        };
+
+        // Build Categories
+        const categories = [];
+        document.querySelectorAll(".dk-cat-accordion-card").forEach((card, idx) => {
+            const rawSubs = card.querySelector(".cat-subcategories")?.value || "";
+            const subsList = rawSubs.split("\n").map(s => s.trim()).filter(s => s.length > 0);
+
+            categories.push({
+                Id: card.querySelector(".cat-id")?.value || ("cat_" + idx),
+                Name: card.querySelector(".cat-name")?.value || "",
+                Slug: card.querySelector(".cat-slug")?.value || "",
+                Subtitle: card.querySelector(".cat-subtitle")?.value || "",
+                IconEmoji: card.querySelector(".cat-emoji")?.value || "📁",
+                DisplayOrder: parseInt(card.querySelector(".cat-order")?.value || (idx + 1), 10),
+                IsActive: card.querySelector(".cat-active")?.checked ?? true,
+                Subcategories: subsList,
+                ImportantNote: card.querySelector(".cat-note")?.value || ""
+            });
+        });
+
+        const payload = {
+            HubSlug: hubSlug,
+            HubName: hubName,
+            IconEmoji: hubIconEmoji,
+            IsEnabled: true,
+            Hero: hero,
+            Categories: categories
+        };
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+
+        showStatus("Saving...", false);
+
+        fetch("/Admin/CategoryExplore/Save", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "RequestVerificationToken": token,
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showStatus(data.message || "Saved successfully!", true);
+            } else {
+                showStatus(data.message || "Failed to save.", false, true);
+            }
+        })
+        .catch(err => {
+            showStatus("Error: " + err.message, false, true);
+        });
+    }
+
+    function resetDefaults(hubSlug) {
+        if (!confirm("Are you sure you want to reset this hub to its factory defaults? Any custom edits will be reverted.")) {
+            return;
+        }
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+
+        fetch("/Admin/CategoryExplore/ResetDefaults?hubSlug=" + encodeURIComponent(hubSlug), {
+            method: "POST",
+            headers: {
+                "RequestVerificationToken": token,
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message || "Reset completed.");
+                window.location.reload();
+            } else {
+                alert("Reset failed: " + (data.message || "Unknown error"));
+            }
+        })
+        .catch(err => {
+            alert("Reset error: " + err.message);
+        });
+    }
+
+    function showStatus(msg, isSuccess, isError) {
+        const el = document.getElementById("saveStatusMsg");
+        if (el) {
+            el.textContent = msg;
+            el.className = "dk-status-msg " + (isSuccess ? "dk-status-success" : (isError ? "dk-status-error" : ""));
+            if (isSuccess) {
+                setTimeout(() => { el.textContent = ""; }, 4000);
+            }
+        }
+    }
+</script>

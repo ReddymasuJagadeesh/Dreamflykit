@@ -313,7 +313,14 @@
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 14px; margin-left: auto;">
-                    <!-- Circular Navigation Arrows in Header -->
+                    <!-- View Countries link (Replaces Find My Kit) -->
+                    <a href="@(string.IsNullOrWhiteSpace(countrySlider.ViewAllUrl) ? "/Kits/FindMyKit" : countrySlider.ViewAllUrl)"
+                       class="dk-view-all dk-country-view-all"
+                       style="font-size: 13.5px; font-weight: 700; color: #0284c7; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s;">
+                        @(string.IsNullOrWhiteSpace(countrySlider.ViewAllText) ? "View Countries →" : countrySlider.ViewAllText)
+                    </a>
+
+                    <!-- Circular Navigation Arrows in Header (Far Right of First Line) -->
                     <div class="dk-country-nav-cluster">
                         <button type="button"
                                 class="dk-country-nav-btn dk-country-nav-prev"
@@ -326,16 +333,10 @@
                                 class="dk-country-nav-btn dk-country-nav-next"
                                 id="btnCountryNavNext"
                                 aria-label="Next Destinations"
-                                title="Hover to glide right or click to step">
+                                title="Hover cursor to glide right-to-left or click to step">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </button>
                     </div>
-
-                    <!-- View Countries link (Replaces Find My Kit) -->
-                    <a href="@(string.IsNullOrWhiteSpace(countrySlider.ViewAllUrl) ? "/Kits/FindMyKit" : countrySlider.ViewAllUrl)"
-                       class="dk-view-all dk-country-view-all">
-                        @(string.IsNullOrWhiteSpace(countrySlider.ViewAllText) ? "View Countries →" : countrySlider.ViewAllText)
-                    </a>
                 </div>
             </div>
         </div>
@@ -525,11 +526,11 @@
         }
 
         .dk-country-edge-arrow-left {
-            left: -14px;
+            left: 6px;
         }
 
         .dk-country-edge-arrow-right {
-            right: -14px;
+            right: 6px;
         }
 
         /* VIEWPORT: STRICTLY ONE LINE, NO 2ND ROW WRAP */

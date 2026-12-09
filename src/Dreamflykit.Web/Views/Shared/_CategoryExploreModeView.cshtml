@@ -1,0 +1,1460 @@
+@model Dreamflykit.Web.Models.Products.ProductListViewModel
+@{
+    var hub = Model.CategoryExploreHub ?? new Dreamflykit.Application.CategoryExplore.Models.CategoryExploreHubDto
+    {
+        HubSlug = Model.CategorySlug ?? "catalog",
+        HubName = Model.CategoryName ?? "Products"
+    };
+
+    var hero = hub.Hero ?? new Dreamflykit.Application.CategoryExplore.Models.CategoryExploreHeroDto();
+    var allCategories = (hub.Categories ?? new List<Dreamflykit.Application.CategoryExplore.Models.CategoryExploreItemDto>())
+        .Where(c => c.IsActive)
+        .OrderBy(c => c.DisplayOrder)
+        .ToList();
+
+    var currentSubSlug = Model.CurrentSubcategorySlug;
+    var activeCategory = Model.ActiveExploreCategory
+                         ?? allCategories.FirstOrDefault(c => string.Equals(c.Slug, currentSubSlug, StringComparison.OrdinalIgnoreCase))
+                         ?? allCategories.FirstOrDefault();
+
+    var activeCategoryName = activeCategory?.Name ?? Model.CategoryName ?? hub.HubName;
+    var activeCategorySubcategories = activeCategory?.Subcategories ?? new List<string>();
+    var activeSubItem = Model.CurrentSubcatItem ?? "";
+
+    var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
+    var isFestive = hero.FestivalThemeEnabled;
+}
+
+<div class="dk-study-cat-page-wrapper dk-explore-page-wrapper">
+
+    @if (canManage)
+    {
+        <div class="dk-study-hub-admin-bar">
+            <span class="dk-sh-admin-badge">Admin Controls</span>
+            <span class="dk-sh-admin-hint">Managing <strong>@hub.HubName</strong> Category: <strong>@activeCategoryName</strong>. Super Admin can replace hero banner, badges &amp; subcategories.</span>
+            <a href="/Admin/CategoryExplore?hubSlug=@hub.HubSlug" class="dk-sh-admin-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Manage Categories &amp; Common Hero
+            </a>
+        </div>
+    }
+
+    <!-- ========================================================
+         COMMON HERO BANNER (TOP FULL WIDTH)
+         Admin Replaceable Image + Festival Theme + Trust Badges
+    ========================================================= -->
+    <header class="dk-study-common-hero @(isFestive ? "is-festive-hero" : "")">
+        @if (isFestive)
+        {
+            <div class="dk-festive-decor-top">
+                <span class="dk-diya">🪔</span>
+                <span class="dk-festive-badge">✨ @(string.IsNullOrWhiteSpace(hero.FestivalThemeText) ? "DIWALI SPECIAL • FESTIVAL OF SAVINGS" : hero.FestivalThemeText) ✨</span>
+                <span class="dk-diya">🪔</span>
+            </div>
+        }
+
+        <div class="dk-hero-inner-grid">
+            <div class="dk-hero-text-col">
+                <div class="dk-hero-pill-badge">
+                    <span class="dk-hero-dot"></span>
+                    @(string.IsNullOrWhiteSpace(hero.HeroPillText) ? hub.HubName.ToUpperInvariant() : hero.HeroPillText)
+                </div>
+
+                <h1 class="dk-hero-main-title">@(string.IsNullOrWhiteSpace(hero.HeroTitle) ? hub.HubName : hero.HeroTitle)</h1>
+                <p class="dk-hero-main-sub">@(string.IsNullOrWhiteSpace(hero.HeroSubtitle) ? $"Verified university student supplies, study tools & campus {hub.HubName.ToLowerInvariant()}." : hero.HeroSubtitle)</p>
+
+                <div class="dk-hero-trust-badges">
+                    <div class="dk-hero-trust-item">
+                        <span class="dk-hero-trust-icon">🎓</span>
+                        <span>Student Trusted &bull; <strong>10K+ Students Worldwide</strong></span>
+                    </div>
+                    <div class="dk-hero-trust-item">
+                        <span class="dk-hero-trust-icon">🌐</span>
+                        <span>Curated for Study Abroad &bull; <strong>Universities Worldwide</strong></span>
+                    </div>
+                    <div class="dk-hero-trust-item">
+                        <span class="dk-hero-trust-icon">💡</span>
+                        <span>Smart &amp; Affordable &bull; <strong>Best Value Essentials</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dk-hero-img-col">
+                @{
+                    var heroImg = !string.IsNullOrWhiteSpace(hero.HeroImageUrl) ? hero.HeroImageUrl : "/images/study-hub/test-pic-placeholder.svg";
+                    var isTestPic = hero.IsUploadingSoon || string.IsNullOrWhiteSpace(heroImg) || heroImg.Contains("test-pic-placeholder") || heroImg.Contains("uploading-soon");
+                }
+
+                @if (isTestPic)
+                {
+                    <div class="dk-hero-test-pic-box">
+                        <div class="dk-hero-cam-icon">📷</div>
+                        <div class="dk-hero-test-btn">TEST PIC</div>
+                        <div class="dk-hero-test-title">Super Admin Replaceable</div>
+                        <div class="dk-hero-test-sub">Admin panel can upload/replace image anytime</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="dk-hero-custom-img-wrap">
+                        <img src="@heroImg" alt="@hub.HubName Hero" loading="eager" onerror="this.onerror=null;this.src='/images/study-hub/test-pic-placeholder.svg';" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- 4 Bottom Trust Highlights Bar inside Hero -->
+        <div class="dk-hero-trust-bar">
+            @if (hero.TrustBadges != null && hero.TrustBadges.Count > 0)
+            {
+                foreach (var badge in hero.TrustBadges.Take(4))
+                {
+                    <div class="dk-htb-item">
+                        <span class="dk-htb-icon">@badge.Icon</span>
+                        <div>
+                            <strong>@badge.Title</strong>
+                            <span>@badge.Subtitle</span>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="dk-htb-item">
+                    <span class="dk-htb-icon">⭐</span>
+                    <div>
+                        <strong>Quality Products</strong>
+                        <span>Handpicked for Students</span>
+                    </div>
+                </div>
+                <div class="dk-htb-item">
+                    <span class="dk-htb-icon">📦</span>
+                    <div>
+                        <strong>Affordable Bundles</strong>
+                        <span>Save More, Study More</span>
+                    </div>
+                </div>
+                <div class="dk-htb-item">
+                    <span class="dk-htb-icon">🔒</span>
+                    <div>
+                        <strong>Secure Checkout</strong>
+                        <span>Multiple Payment Options</span>
+                    </div>
+                </div>
+                <div class="dk-htb-item">
+                    <span class="dk-htb-icon">🚚</span>
+                    <div>
+                        <strong>Fast &amp; Reliable Delivery</strong>
+                        <span>To Your Doorstep</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </header>
+
+    <!-- ========================================================
+         CATEGORIES QUICK NAV PILLS STRIP
+         "Explore X Categories:"
+    ========================================================= -->
+    <div class="dk-study-cat-nav-strip">
+        <div class="dk-study-cat-nav-title">
+            <span>Explore @allCategories.Count Categories:</span>
+        </div>
+        <div class="dk-study-cat-nav-items">
+            @foreach (var c in allCategories)
+            {
+                var isSelected = string.Equals(c.Slug, activeCategory?.Slug, StringComparison.OrdinalIgnoreCase);
+                <a href="/category/@hub.HubSlug/@c.Slug"
+                   class="dk-cat-nav-pill @(isSelected ? "is-selected" : "")"
+                   title="@c.Name">
+                    <span class="dk-cat-pill-icon">@c.IconEmoji</span>
+                    <span class="dk-cat-pill-name">@c.Name</span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- ========================================================
+         MAIN 2-COLUMN LAYOUT:
+         LEFT: SUBCATEGORIES FILTER LIST FOR THIS CATEGORY
+         RIGHT: MATCHING PRODUCTS LIST
+    ========================================================= -->
+    <div class="dk-cat-main-layout">
+
+        <!-- LEFT SIDEBAR: SUBCATEGORIES FILTER -->
+        <aside class="dk-cat-sidebar" id="dkExploreSidebar">
+            <div class="dk-cat-sidebar-card">
+                <div class="dk-cat-sidebar-header">
+                    <h2 class="dk-cat-sidebar-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                        Subcategories
+                    </h2>
+                    <button type="button" 
+                            class="dk-cat-clear-btn" 
+                            id="dkExploreClearBtn"
+                            style="@(string.IsNullOrWhiteSpace(activeSubItem) ? "display: none;" : "display: inline-block;")"
+                            onclick="filterBySubItem('')" 
+                            title="Clear subcategory filter">
+                        Clear
+                    </button>
+                </div>
+
+                <div class="dk-cat-sidebar-subhead">
+                    <span>@activeCategoryName</span>
+                </div>
+
+                <nav class="dk-cat-sub-list" aria-label="@activeCategoryName Subcategories">
+                    <!-- Option to view all products of this category -->
+                    <a href="/category/@hub.HubSlug/@activeCategory?.Slug"
+                       class="dk-cat-sub-link @(string.IsNullOrWhiteSpace(activeSubItem) ? "is-active" : "")"
+                       data-subitem=""
+                       onclick="event.preventDefault(); filterBySubItem('');">
+                        <span class="dk-sub-radio"></span>
+                        <span class="dk-sub-text">All @activeCategoryName</span>
+                        <span class="dk-sub-badge">All</span>
+                    </a>
+
+                    <!-- Subcategories list -->
+                    @foreach (var sub in activeCategorySubcategories)
+                    {
+                        var isCurrentSub = string.Equals(activeSubItem, sub, StringComparison.OrdinalIgnoreCase);
+                        <a href="/category/@hub.HubSlug/@activeCategory?.Slug?subcatItem=@Uri.EscapeDataString(sub)"
+                           class="dk-cat-sub-link @(isCurrentSub ? "is-active" : "")"
+                           data-subitem="@sub"
+                           onclick="event.preventDefault(); filterBySubItem(this.dataset.subitem);">
+                            <span class="dk-sub-radio"></span>
+                            <span class="dk-sub-text">@sub</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+
+            <!-- IMPORTANT NOTE CARD -->
+            @if (!string.IsNullOrWhiteSpace(activeCategory?.ImportantNote))
+            {
+                <div class="dk-cat-note-card">
+                    <div class="dk-cat-note-head">
+                        <span class="dk-cat-note-icon">💡</span>
+                        <strong>Important Student Note:</strong>
+                    </div>
+                    <p class="dk-cat-note-text">
+                        @activeCategory.ImportantNote
+                    </p>
+                </div>
+            }
+
+            <!-- Price Filters Strip in Sidebar -->
+            <div class="dk-cat-sidebar-card" style="margin-top: 14px;">
+                <h3 class="dk-cat-sidebar-title" style="font-size: 13.5px; margin-bottom: 10px;">Price Range</h3>
+                <div class="dk-cat-price-facets">
+                    <a href="?minPrice=&maxPrice=500" class="dk-price-facet-chip">Under ₹500</a>
+                    <a href="?minPrice=500&maxPrice=1000" class="dk-price-facet-chip">₹500 - ₹1,000</a>
+                    <a href="?minPrice=1000&maxPrice=2000" class="dk-price-facet-chip">₹1,000 - ₹2,000</a>
+                    <a href="?minPrice=2000&maxPrice=" class="dk-price-facet-chip">₹2,000 &amp; Above</a>
+                </div>
+            </div>
+
+            <!-- Starter Bundle Promo -->
+            <div class="dk-cat-sidebar-promo">
+                <div class="dk-sp-tag">Starter Bundle</div>
+                <h4 class="dk-sp-title">Complete @hub.HubName Kits</h4>
+                <p class="dk-sp-sub">Specially curated packs with verified student essentials &amp; travel-ready gear.</p>
+                <a href="/category/@hub.HubSlug" class="dk-sp-btn">Explore @hub.HubName Hub &rarr;</a>
+            </div>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA: PRODUCTS LIST -->
+        <main class="dk-cat-content" id="dkCatContentArea">
+            <div id="dkCatProductsInner">
+
+                <!-- Top Action Bar (Title, Breadcrumb & Sorting) -->
+                <div class="dk-cat-products-header-card">
+                    <div class="dk-cat-crumb-row">
+                        <a href="/" class="dk-c-crumb">Home</a>
+                        <span class="dk-c-sep">&rsaquo;</span>
+                        <a href="/category/@hub.HubSlug" class="dk-c-crumb">@hub.HubName</a>
+                        <span class="dk-c-sep">&rsaquo;</span>
+                        <span class="dk-c-current">@activeCategoryName</span>
+                    </div>
+
+                    <div class="dk-cat-title-row">
+                        <div>
+                            <h1 class="dk-cat-heading">@activeCategoryName</h1>
+                            <p class="dk-cat-subtext">@(string.IsNullOrWhiteSpace(activeCategory?.Subtitle) ? $"Verified university student supplies, study tools & campus {hub.HubName.ToLowerInvariant()}." : activeCategory.Subtitle)</p>
+                        </div>
+
+                        <div class="dk-cat-sort-box">
+                            <label for="dkCatSortSelect" class="dk-sort-label">Sort By:</label>
+                            <select id="dkCatSortSelect" class="dk-sort-dropdown" onchange="handleExploreSortChange(this.value)">
+                                <option value="Relevance" selected="@(Model.Sort == Dreamflykit.Application.Catalog.Models.ProductSortOption.Relevance)">Featured / Relevance</option>
+                                <option value="PriceLowToHigh" selected="@(Model.Sort == Dreamflykit.Application.Catalog.Models.ProductSortOption.PriceLowToHigh)">Price: Low to High</option>
+                                <option value="PriceHighToLow" selected="@(Model.Sort == Dreamflykit.Application.Catalog.Models.ProductSortOption.PriceHighToLow)">Price: High to Low</option>
+                                <option value="Newest" selected="@(Model.Sort == Dreamflykit.Application.Catalog.Models.ProductSortOption.Newest)">Newest First</option>
+                                <option value="DiscountHighToLow" selected="@(Model.Sort == Dreamflykit.Application.Catalog.Models.ProductSortOption.DiscountHighToLow)">Discount</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="dk-cat-meta-bar">
+                        <span class="dk-cat-prod-count" id="dkCatProdCount">@(Model.Products?.Count ?? 0) Products</span>
+
+                        <!-- Active filter chip for selected subcategory -->
+                        <div id="dkCatActiveChipWrap" class="dk-active-filter-chip" style="@(string.IsNullOrWhiteSpace(activeSubItem) ? "display: none;" : "display: inline-flex;")">
+                            <span>Subcategory: <strong id="dkCatActiveChipText">@activeSubItem</strong></span>
+                            <button type="button" class="dk-chip-remove-btn" onclick="filterBySubItem('')" title="Remove filter">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS GRID -->
+                @if (Model.Products != null && Model.Products.Count > 0)
+                {
+                    <div class="dk-cat-products-grid" id="dkCatProductsGrid">
+                        @foreach (var product in Model.Products)
+                        {
+                            var prodImg = !string.IsNullOrWhiteSpace(product.ImageUrl)
+                                ? product.ImageUrl
+                                : (product.PrimaryImageUrl ?? "/images/study-hub/test-pic-placeholder.svg");
+
+                            <div class="dk-cat-prod-card"
+                                 data-product-id="@product.ProductId"
+                                 data-subcat-tags="@product.Name @product.Description"
+                                 data-title="@product.Name"
+                                 data-desc="@product.Description">
+
+                                <a href="/product/@product.Slug" class="dk-cat-prod-img-box">
+                                    <img src="@prodImg" alt="@product.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/study-hub/test-pic-placeholder.svg';" />
+                                    @if (product.DiscountPercentage > 0)
+                                    {
+                                        <span class="dk-cat-prod-badge">@product.DiscountPercentage.ToString("0")% OFF</span>
+                                    }
+                                </a>
+
+                                <div class="dk-cat-prod-details">
+                                    <span class="dk-cat-prod-badge-verified">Verified @hub.HubName Essential</span>
+                                    <h3 class="dk-cat-prod-title">
+                                        <a href="/product/@product.Slug" title="@product.Name">@product.Name</a>
+                                    </h3>
+                                    <p class="dk-cat-prod-desc">@product.Description</p>
+
+                                    <div class="dk-cat-prod-rating-row">
+                                        <span class="dk-cat-stars">★★★★★</span>
+                                        <span class="dk-cat-rating-num">4.8</span>
+                                        <span class="dk-cat-reviews-count">(Student Favorite)</span>
+                                    </div>
+
+                                    <div class="dk-cat-prod-price-area">
+                                        <span class="dk-cat-prod-price">₹@product.SellingPrice.ToString("N0")</span>
+                                        @if (product.Mrp > product.SellingPrice)
+                                        {
+                                            <span class="dk-cat-prod-mrp">₹@product.Mrp.ToString("N0")</span>
+                                            <span class="dk-cat-prod-save">Save ₹@((product.Mrp - product.SellingPrice).ToString("N0"))</span>
+                                        }
+                                    </div>
+
+                                    <div class="dk-cat-prod-actions">
+                                        <button type="button" class="dk-cat-btn-buy" onclick="handleExploreAddToCart('@product.ProductId')">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                                                <circle cx="9" cy="21" r="1"></circle>
+                                                <circle cx="20" cy="21" r="1"></circle>
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                            </svg>
+                                            Add to Cart
+                                        </button>
+                                        <a href="/product/@product.Slug" class="dk-cat-btn-view">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Filter empty state (hidden by default) -->
+                    <div id="dkFilterEmptyState" class="dk-cat-empty-card" style="display: none;">
+                        <div class="dk-empty-icon">🔍</div>
+                        <h3 class="dk-empty-title">No products match this subcategory filter</h3>
+                        <p class="dk-empty-sub">Try selecting another subcategory or view all products in @activeCategoryName.</p>
+                        <button type="button" class="dk-cat-btn-buy" onclick="filterBySubItem('')" style="display: inline-flex; width: auto; padding: 10px 24px; margin-top: 10px;">
+                            Show All @activeCategoryName
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="dk-cat-empty-card">
+                        <div class="dk-empty-icon">📦</div>
+                        <h3 class="dk-empty-title">Products uploading soon for @activeCategoryName</h3>
+                        <p class="dk-empty-sub">Our curation team is handpicking verified international student gear for this category. Check back shortly!</p>
+                        <a href="/category/@hub.HubSlug" class="dk-cat-btn-buy" style="display: inline-flex; width: auto; padding: 10px 24px; text-decoration: none; margin-top: 10px;">
+                            Browse All @hub.HubName
+                        </a>
+                    </div>
+                }
+
+            </div>
+        </main>
+    </div>
+
+</div>
+
+<!-- ========================================================
+     INLINE STYLING FOR UNIVERSAL CATEGORY EXPLORE VIEW
+========================================================= -->
+<style>
+    .dk-explore-page-wrapper {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 4px 0 32px 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Admin bar */
+    .dk-study-hub-admin-bar {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 10px 18px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .dk-sh-admin-badge {
+        background: #0284c7;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .dk-sh-admin-hint {
+        font-size: 12.5px;
+        color: #cbd5e1;
+        flex: 1;
+    }
+    .dk-sh-admin-btn {
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+    .dk-sh-admin-btn:hover {
+        background: #f1f5f9;
+        transform: translateY(-1px);
+    }
+
+    /* ========================================================
+       COMMON HERO BANNER (FULL WIDTH)
+    ========================================================= */
+    .dk-study-common-hero {
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 18px;
+        box-sizing: border-box;
+        position: relative;
+        background: linear-gradient(135deg, #063f91 0%, #0849a3 45%, #0284c7 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 20px rgba(6, 63, 145, 0.16);
+        border: 1px solid #0369a1;
+        transition: all 0.3s ease;
+    }
+
+    /* Festive theme variations */
+    .dk-study-common-hero.is-festive-hero {
+        background: linear-gradient(135deg, #7c1315 0%, #991b1b 35%, #c2410c 70%, #d97706 100%);
+        border: 2px solid #fbbf24;
+        box-shadow: 0 8px 30px rgba(185, 28, 28, 0.28), 0 0 15px rgba(251, 191, 36, 0.2);
+    }
+
+    .dk-festive-decor-top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 6px 16px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #fef08a;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .dk-festive-decor-top .dk-diya {
+        font-size: 16px;
+        animation: diyaPulse 2s infinite ease-in-out;
+    }
+    @@keyframes diyaPulse {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px #fbbf24); }
+        50% { transform: scale(1.15); filter: drop-shadow(0 0 8px #f59e0b); }
+    }
+
+    .dk-hero-inner-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.85fr;
+        gap: 24px;
+        padding: 28px 32px;
+        align-items: center;
+    }
+    @@media (max-width: 900px) {
+        .dk-hero-inner-grid {
+            grid-template-columns: 1fr;
+            padding: 20px 18px;
+            gap: 18px;
+        }
+    }
+
+    .dk-hero-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #ffffff;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .dk-hero-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff7900;
+        box-shadow: 0 0 6px #ff7900;
+    }
+
+    .dk-hero-main-title {
+        font-size: 1.95rem;
+        font-weight: 900;
+        line-height: 1.25;
+        margin: 0 0 8px 0;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+    }
+    @@media (max-width: 600px) {
+        .dk-hero-main-title { font-size: 1.55rem; }
+    }
+
+    .dk-hero-main-sub {
+        font-size: 0.98rem;
+        line-height: 1.5;
+        color: #e0f2fe;
+        margin: 0 0 16px 0;
+        max-width: 620px;
+    }
+    .is-festive-hero .dk-hero-main-sub {
+        color: #fed7aa;
+    }
+
+    .dk-hero-trust-badges {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .dk-hero-trust-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: #f0fdf4;
+    }
+    .dk-hero-trust-icon {
+        font-size: 15px;
+    }
+
+    /* Test pic card on hero right */
+    .dk-hero-test-pic-box {
+        background: radial-gradient(circle at center, #0f274a 0%, #06162d 100%);
+        border: 2px dashed #0284c7;
+        border-radius: 14px;
+        padding: 24px 20px;
+        text-align: center;
+        box-shadow: inset 0 0 24px rgba(2, 132, 199, 0.15);
+        color: #ffffff;
+        min-height: 160px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .is-festive-hero .dk-hero-test-pic-box {
+        border-color: #fbbf24;
+        background: radial-gradient(circle at center, #3b0709 0%, #1a0405 100%);
+    }
+    .dk-hero-cam-icon {
+        font-size: 26px;
+        margin-bottom: 6px;
+        opacity: 0.9;
+    }
+    .dk-hero-test-btn {
+        background: #0284c7;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 11.5px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        letter-spacing: 0.6px;
+        display: inline-block;
+        margin-bottom: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .is-festive-hero .dk-hero-test-btn {
+        background: #d97706;
+    }
+    .dk-hero-test-title {
+        font-weight: 800;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+    .dk-hero-test-sub {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    .dk-hero-custom-img-wrap {
+        border-radius: 12px;
+        overflow: hidden;
+        max-height: 220px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .dk-hero-custom-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Bottom Trust Bar inside Hero */
+    .dk-hero-trust-bar {
+        background: rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 12px 24px;
+        gap: 16px;
+    }
+    @@media (max-width: 820px) {
+        .dk-hero-trust-bar {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 12px 16px;
+        }
+    }
+    @@media (max-width: 480px) {
+        .dk-hero-trust-bar {
+            grid-template-columns: 1fr;
+        }
+    }
+    .dk-htb-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dk-htb-icon {
+        font-size: 18px;
+    }
+    .dk-htb-item strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .dk-htb-item span {
+        font-size: 11px;
+        color: #bae6fd;
+    }
+    .is-festive-hero .dk-htb-item span {
+        color: #fed7aa;
+    }
+
+    /* ========================================================
+       CATEGORIES QUICK NAV PILLS STRIP
+    ========================================================= */
+    .dk-study-cat-nav-strip {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .dk-study-cat-nav-title {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #063f91;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    .dk-study-cat-nav-items {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1;
+    }
+    .dk-cat-nav-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s;
+    }
+    .dk-cat-nav-pill:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #063f91;
+    }
+    .dk-cat-nav-pill.is-selected {
+        background: linear-gradient(135deg, #063f91 0%, #075bc8 100%);
+        color: #ffffff;
+        border-color: #063f91;
+        box-shadow: 0 2px 8px rgba(6, 63, 145, 0.25);
+    }
+    .dk-cat-pill-icon {
+        font-size: 13.5px;
+    }
+
+    /* ========================================================
+       2-COLUMN LAYOUT
+    ========================================================= */
+    .dk-cat-main-layout {
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 20px;
+        align-items: flex-start;
+    }
+    @@media (max-width: 960px) {
+        .dk-cat-main-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* LEFT SIDEBAR */
+    .dk-cat-sidebar {
+        position: sticky;
+        top: 80px;
+    }
+    .dk-cat-sidebar-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .dk-cat-sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .dk-cat-sidebar-title {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .dk-cat-clear-btn {
+        background: none;
+        border: none;
+        color: #0284c7;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0;
+    }
+    .dk-cat-clear-btn:hover {
+        text-decoration: underline;
+    }
+    .dk-cat-sidebar-subhead {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #0284c7;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin: 10px 0 8px 4px;
+    }
+
+    .dk-cat-sub-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .dk-cat-sub-link {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        text-decoration: none;
+        transition: all 0.18s;
+        cursor: pointer;
+    }
+    .dk-cat-sub-link:hover {
+        background: #f8fafc;
+        color: #063f91;
+    }
+    .dk-cat-sub-link.is-active {
+        background: #f0f7ff;
+        color: #063f91;
+        font-weight: 800;
+    }
+    .dk-sub-radio {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #cbd5e1;
+        display: inline-block;
+        flex-shrink: 0;
+        transition: all 0.18s;
+        position: relative;
+    }
+    .dk-cat-sub-link.is-active .dk-sub-radio {
+        border-color: #0284c7;
+        background: #0284c7;
+        box-shadow: inset 0 0 0 2.5px #ffffff;
+    }
+    .dk-sub-text {
+        flex: 1;
+        line-height: 1.35;
+    }
+    .dk-sub-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        background: #e2e8f0;
+        color: #475569;
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+    .dk-cat-sub-link.is-active .dk-sub-badge {
+        background: #0284c7;
+        color: #ffffff;
+    }
+
+    /* Important Note Card */
+    .dk-cat-note-card {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-left: 4px solid #f59e0b;
+        border-radius: 10px;
+        padding: 14px 14px;
+        margin-top: 14px;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.08);
+    }
+    .dk-cat-note-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        color: #92400e;
+        margin-bottom: 6px;
+    }
+    .dk-cat-note-icon {
+        font-size: 15px;
+    }
+    .dk-cat-note-text {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #78350f;
+    }
+
+    /* Price facets */
+    .dk-cat-price-facets {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .dk-price-facet-chip {
+        display: block;
+        padding: 7px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.18s;
+    }
+    .dk-price-facet-chip:hover {
+        background: #063f91;
+        color: #ffffff;
+        border-color: #063f91;
+    }
+
+    /* Starter Bundle Promo */
+    .dk-cat-sidebar-promo {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-radius: 12px;
+        padding: 18px 16px;
+        margin-top: 14px;
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .dk-sp-tag {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        background: #ff7900;
+        color: #ffffff;
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.6px;
+        margin-bottom: 8px;
+    }
+    .dk-sp-title {
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0 0 6px 0;
+        color: #ffffff;
+    }
+    .dk-sp-sub {
+        font-size: 11.5px;
+        color: #94a3b8;
+        line-height: 1.4;
+        margin: 0 0 12px 0;
+    }
+    .dk-sp-btn {
+        display: inline-block;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.18s;
+    }
+    .dk-sp-btn:hover {
+        background: #f1f5f9;
+        transform: translateY(-1px);
+    }
+
+    /* RIGHT CONTENT AREA */
+    .dk-cat-products-header-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .dk-cat-crumb-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+    .dk-c-crumb {
+        color: #64748b;
+        text-decoration: none;
+    }
+    .dk-c-crumb:hover {
+        color: #0284c7;
+        text-decoration: underline;
+    }
+    .dk-c-sep {
+        color: #94a3b8;
+    }
+    .dk-c-current {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .dk-cat-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .dk-cat-heading {
+        font-size: 1.55rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+        letter-spacing: -0.01em;
+    }
+    .dk-cat-subtext {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .dk-cat-sort-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .dk-sort-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #475569;
+        white-space: nowrap;
+    }
+    .dk-sort-dropdown {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0f172a;
+        background: #ffffff;
+        cursor: pointer;
+        outline: none;
+    }
+    .dk-sort-dropdown:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .dk-cat-meta-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+    }
+    .dk-cat-prod-count {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .dk-active-filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid #bae6fd;
+    }
+    .dk-chip-remove-btn {
+        background: none;
+        border: none;
+        color: #0284c7;
+        font-size: 13px;
+        font-weight: 900;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+    }
+
+    /* Products grid */
+    .dk-cat-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+    }
+    @@media (max-width: 600px) {
+        .dk-cat-products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+    }
+
+    .dk-cat-prod-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .dk-cat-prod-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        border-color: #cbd5e1;
+    }
+
+    .dk-cat-prod-img-box {
+        position: relative;
+        width: 100%;
+        padding-top: 100%;
+        background: #f8fafc;
+        overflow: hidden;
+        display: block;
+    }
+    .dk-cat-prod-img-box img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 14px;
+        box-sizing: border-box;
+        transition: transform 0.25s ease;
+    }
+    .dk-cat-prod-card:hover .dk-cat-prod-img-box img {
+        transform: scale(1.04);
+    }
+    .dk-cat-prod-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: #dc2626;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 3px 7px;
+        border-radius: 4px;
+        letter-spacing: 0.3px;
+        z-index: 2;
+    }
+
+    .dk-cat-prod-details {
+        padding: 12px 14px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    .dk-cat-prod-badge-verified {
+        font-size: 10px;
+        font-weight: 800;
+        color: #0284c7;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        display: block;
+    }
+    .dk-cat-prod-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 0 0 6px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        height: 36px;
+    }
+    .dk-cat-prod-title a {
+        color: #0f172a;
+        text-decoration: none;
+    }
+    .dk-cat-prod-title a:hover {
+        color: #0284c7;
+    }
+    .dk-cat-prod-desc {
+        font-size: 11.5px;
+        color: #64748b;
+        line-height: 1.4;
+        margin: 0 0 8px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        height: 32px;
+    }
+
+    .dk-cat-prod-rating-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+    .dk-cat-stars {
+        color: #eab308;
+        letter-spacing: 1px;
+    }
+    .dk-cat-rating-num {
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .dk-cat-reviews-count {
+        color: #64748b;
+    }
+
+    .dk-cat-prod-price-area {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-top: auto;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+    .dk-cat-prod-price {
+        font-size: 16px;
+        font-weight: 900;
+        color: #0f172a;
+    }
+    .dk-cat-prod-mrp {
+        font-size: 11.5px;
+        color: #94a3b8;
+        text-decoration: line-through;
+    }
+    .dk-cat-prod-save {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #16a34a;
+    }
+
+    .dk-cat-prod-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .dk-cat-btn-buy {
+        flex: 1;
+        background: #063f91;
+        color: #ffffff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background 0.18s;
+    }
+    .dk-cat-btn-buy:hover {
+        background: #0284c7;
+    }
+    .dk-cat-btn-view {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.18s;
+    }
+    .dk-cat-btn-view:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    /* Empty Card */
+    .dk-cat-empty-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 48px 24px;
+        text-align: center;
+        color: #0f172a;
+    }
+    .dk-empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+    }
+    .dk-empty-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin: 0 0 6px 0;
+    }
+    .dk-empty-sub {
+        font-size: 13px;
+        color: #64748b;
+        max-width: 480px;
+        margin: 0 auto 16px auto;
+    }
+</style>
+
+<!-- ========================================================
+     CLIENT-SIDE INTERACTIVE FILTERING SCRIPT
+========================================================= -->
+<script>
+    function filterBySubItem(subItem) {
+        const cleanSub = (subItem || "").trim().toLowerCase();
+        
+        // 1. Update Left Sidebar active state
+        document.querySelectorAll(".dk-cat-sub-link").forEach(link => {
+            const itemVal = (link.dataset.subitem || "").trim().toLowerCase();
+            if (cleanSub === "") {
+                link.classList.toggle("is-active", itemVal === "");
+            } else {
+                link.classList.toggle("is-active", itemVal === cleanSub);
+            }
+        });
+
+        // 2. Filter product cards on the right side
+        const cards = document.querySelectorAll(".dk-cat-prod-card");
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            if (cleanSub === "") {
+                card.style.display = "";
+                visibleCount++;
+            } else {
+                const subcatTags = (card.dataset.subcatTags || "").toLowerCase();
+                const title = (card.dataset.title || "").toLowerCase();
+                const desc = (card.dataset.desc || "").toLowerCase();
+
+                // Tokenize keywords
+                const tokens = cleanSub.split(/[\s,&/-]+/).filter(t => t.length > 2);
+                let matches = false;
+
+                if (subcatTags.includes(cleanSub) || title.includes(cleanSub) || desc.includes(cleanSub)) {
+                    matches = true;
+                } else if (tokens.length > 0) {
+                    matches = tokens.some(tok => subcatTags.includes(tok) || title.includes(tok) || desc.includes(tok));
+                }
+
+                if (matches) {
+                    card.style.display = "";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            }
+        });
+
+        // 3. Update count and active chip
+        const countEl = document.getElementById("dkCatProdCount");
+        if (countEl) {
+            countEl.textContent = visibleCount + " Products";
+        }
+
+        const chipWrap = document.getElementById("dkCatActiveChipWrap");
+        const chipText = document.getElementById("dkCatActiveChipText");
+        const clearBtn = document.getElementById("dkExploreClearBtn");
+
+        if (cleanSub === "") {
+            if (chipWrap) chipWrap.style.display = "none";
+            if (clearBtn) clearBtn.style.display = "none";
+        } else {
+            if (chipWrap) {
+                chipWrap.style.display = "inline-flex";
+                if (chipText) chipText.textContent = subItem;
+            }
+            if (clearBtn) clearBtn.style.display = "inline-block";
+        }
+
+        // 4. Show/hide empty state if no products match
+        const emptyState = document.getElementById("dkFilterEmptyState");
+        const grid = document.getElementById("dkCatProductsGrid");
+        if (emptyState && grid) {
+            if (visibleCount === 0 && cards.length > 0) {
+                emptyState.style.display = "block";
+                grid.style.display = "none";
+            } else {
+                emptyState.style.display = "none";
+                grid.style.display = "grid";
+            }
+        }
+
+        // 5. Update browser URL history without reloading
+        const currentUrl = new URL(window.location.href);
+        if (cleanSub === "") {
+            currentUrl.searchParams.delete("subcatItem");
+        } else {
+            currentUrl.searchParams.set("subcatItem", subItem);
+        }
+        window.history.replaceState({}, "", currentUrl.toString());
+    }
+
+    function handleExploreSortChange(sortVal) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("sort", sortVal);
+        window.location.href = url.toString();
+    }
+
+    function handleExploreAddToCart(productId) {
+        fetch("/Cart/Add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: "productId=" + encodeURIComponent(productId) + "&quantity=1"
+        })
+        .then(response => {
+            if (response.ok) {
+                showExploreToast("Product added to your cart!");
+                // Trigger navbar cart counter update if available
+                if (typeof window.updateCartCountBadge === "function") {
+                    window.updateCartCountBadge();
+                }
+            } else {
+                window.location.href = "/product/" + encodeURIComponent(productId);
+            }
+        })
+        .catch(() => {
+            window.location.href = "/product/" + encodeURIComponent(productId);
+        });
+    }
+
+    function showExploreToast(msg) {
+        let toast = document.getElementById("dkExploreToast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "dkExploreToast";
+            toast.style.cssText = "position:fixed;bottom:24px;right:24px;background:#0f172a;color:#ffffff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.25);transition:opacity 0.3s ease;";
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.opacity = "1";
+        setTimeout(() => { toast.style.opacity = "0"; }, 2500);
+    }
+
+    // Initialize filter if subcatItem is in URL on page load
+    document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const subItem = urlParams.get("subcatItem");
+        if (subItem) {
+            filterBySubItem(subItem);
+        }
+    });
+</script>

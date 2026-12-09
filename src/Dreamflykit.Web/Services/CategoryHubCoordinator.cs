@@ -28,6 +28,8 @@ using Dreamflykit.Application.GamingHub.Interfaces;
 using Dreamflykit.Application.GamingHub.Models;
 using Dreamflykit.Application.SportsHub.Interfaces;
 using Dreamflykit.Application.SportsHub.Models;
+using Dreamflykit.Application.CategoryExplore.Interfaces;
+using Dreamflykit.Application.CategoryExplore.Models;
 using Dreamflykit.Web.Models.Products;
 
 namespace Dreamflykit.Web.Services;
@@ -49,6 +51,7 @@ public sealed class CategoryHubCoordinator : ICategoryHubCoordinator
     private readonly IStoryBooksHubService? _storyBooksHubService;
     private readonly IGamingHubService? _gamingHubService;
     private readonly ISportsHubService? _sportsHubService;
+    private readonly ICategoryExploreService? _categoryExploreService;
 
     public CategoryHubCoordinator(
         IProductService productService,
@@ -65,7 +68,8 @@ public sealed class CategoryHubCoordinator : ICategoryHubCoordinator
         IElectronicsHubService electronicsHubService,
         IStoryBooksHubService? storyBooksHubService = null,
         IGamingHubService? gamingHubService = null,
-        ISportsHubService? sportsHubService = null)
+        ISportsHubService? sportsHubService = null,
+        ICategoryExploreService? categoryExploreService = null)
     {
         _productService = productService ?? throw new ArgumentNullException(nameof(productService));
         _categoryService = categoryService ?? throw new ArgumentNullException(nameof(categoryService));
@@ -82,6 +86,7 @@ public sealed class CategoryHubCoordinator : ICategoryHubCoordinator
         _storyBooksHubService = storyBooksHubService;
         _gamingHubService = gamingHubService;
         _sportsHubService = sportsHubService;
+        _categoryExploreService = categoryExploreService;
     }
 
     public async Task<ProductListViewModel> CoordinateCategoryLandingAsync(
@@ -260,6 +265,64 @@ public sealed class CategoryHubCoordinator : ICategoryHubCoordinator
             {
                 currentSubcategoryName = matchingSub.Name;
                 currentSubcategorySlug = matchingSub.Slug;
+            }
+        }
+
+        if (_categoryExploreService != null && !string.IsNullOrWhiteSpace(effectiveCategory))
+        {
+            var exploreHub = await _categoryExploreService.GetHubAsync(effectiveCategory, cancellationToken);
+            if (exploreHub != null)
+            {
+                var matchingExploreCategory = exploreHub.Categories?.FirstOrDefault(c =>
+                    string.Equals(c.Slug, currentSubcategorySlug, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(c.Id, currentSubcategorySlug, StringComparison.OrdinalIgnoreCase));
+
+                var isExploreRequested = string.Equals(ctx.View, "explore", StringComparison.OrdinalIgnoreCase)
+                    || matchingExploreCategory != null;
+
+                if (isExploreRequested)
+                {
+                    var activeCategory = matchingExploreCategory
+                        ?? exploreHub.Categories?.FirstOrDefault(c => c.IsActive)
+                        ?? exploreHub.Categories?.FirstOrDefault();
+
+                    var exploreQuery = new ProductListQuery
+                    {
+                        CategoryId = categoryId,
+                        SubcategoryId = subcategoryId,
+                        SearchTerm = ctx.Search ?? ctx.Q,
+                        MinPrice = ctx.MinPrice,
+                        MaxPrice = ctx.MaxPrice,
+                        InStockOnly = ctx.InStockOnly ?? false,
+                        Sort = ctx.Sort,
+                        Page = ctx.Page,
+                        PageSize = ctx.PageSize
+                    };
+
+                    var searchResult = await _productService.SearchProductsAsync(exploreQuery, cancellationToken);
+
+                    return new ProductListViewModel
+                    {
+                        CategorySlug = effectiveCategory,
+                        CategoryName = catDetails?.Name ?? exploreHub.HubName,
+                        CurrentSubcategorySlug = currentSubcategorySlug ?? activeCategory?.Slug,
+                        CurrentSubcategoryName = activeCategory?.Name ?? currentSubcategoryName,
+                        CurrentSubcatItem = ctx.SubcatItem ?? ctx.Item,
+                        IsCategoryExploreMode = true,
+                        CategoryExploreHub = exploreHub,
+                        ActiveExploreCategory = activeCategory,
+                        ViewMode = "explore",
+                        Products = searchResult.Items,
+                        TotalCount = searchResult.TotalCount,
+                        Page = searchResult.Page,
+                        PageSize = searchResult.PageSize,
+                        Sort = ctx.Sort,
+                        MinPrice = ctx.MinPrice,
+                        MaxPrice = ctx.MaxPrice,
+                        InStockOnly = ctx.InStockOnly ?? false,
+                        SearchTerm = ctx.Search ?? ctx.Q
+                    };
+                }
             }
         }
 

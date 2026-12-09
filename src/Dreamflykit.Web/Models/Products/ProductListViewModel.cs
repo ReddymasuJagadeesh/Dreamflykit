@@ -215,6 +215,9 @@ public sealed class ProductListViewModel
     public Dreamflykit.Application.SportsHub.Models.SportsHubDto? SportsHub { get; init; }
     public Dreamflykit.Application.SportsHub.Models.SportsSubcategoryPageDto? SportsSubcategoryPage { get; init; }
     public Dreamflykit.Application.MobilesHub.Models.MobileBrandShowcaseData? MobilesBrandShowcase { get; init; }
+    public Dreamflykit.Application.CategoryExplore.Models.CategoryExploreHubDto? CategoryExploreHub { get; init; }
+    public Dreamflykit.Application.CategoryExplore.Models.CategoryExploreItemDto? ActiveExploreCategory { get; init; }
+    public bool IsCategoryExploreMode { get; init; }
 
 
 

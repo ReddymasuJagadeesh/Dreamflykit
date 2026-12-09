@@ -40,7 +40,13 @@
 
             <span class="dk-breadcrumb-separator">›</span>
 
-            @if (Model.IsMenClothingSubcategory || Model.ViewMode == "men-clothing-sub")
+            @if (Model.IsCategoryExploreMode || Model.ViewMode == "explore")
+    {
+        <div style="width: 100%; margin-bottom: 24px;">
+            <partial name="_CategoryExploreModeView" model="Model" />
+        </div>
+    }
+    else if (Model.IsMenClothingSubcategory || Model.ViewMode == "men-clothing-sub")
             {
                 <a href="/category/fashion" class="dk-breadcrumb-item">Fashion</a>
                 <span class="dk-breadcrumb-separator">›</span>
@@ -381,7 +387,13 @@
 
 
 
-    @if (Model.IsMenClothingSubcategory || Model.ViewMode == "men-clothing-sub")
+    @if (Model.IsCategoryExploreMode || Model.ViewMode == "explore")
+    {
+        <div style="width: 100%; margin-bottom: 24px;">
+            <partial name="_CategoryExploreModeView" model="Model" />
+        </div>
+    }
+    else if (Model.IsMenClothingSubcategory || Model.ViewMode == "men-clothing-sub")
     {
         <div style="width: 100%; margin-bottom: 24px;">
             <partial name="_FashionMenClothingSubcategoryHub" model="Model" />
@@ -778,7 +790,8 @@
 
     @{
 
-        var isSpecializedHub = (Model.IsFashionHub && Model.ViewMode == "hub") ||
+        var isSpecializedHub = Model.IsCategoryExploreMode || Model.ViewMode == "explore" ||
+                               (Model.IsFashionHub && Model.ViewMode == "hub") ||
                                Model.IsFashionItemSubcategoryHub || Model.ViewMode == "fashion-item-sub" ||
                                Model.IsFashionItemCategoryHub || Model.ViewMode == "fashion-item-hub" ||
                                Model.IsMenClothingSubcategory || Model.ViewMode == "men-clothing-sub" ||

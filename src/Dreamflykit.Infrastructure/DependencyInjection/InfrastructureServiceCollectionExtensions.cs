@@ -352,6 +352,9 @@ public static class InfrastructureServiceCollectionExtensions
         // Central Enterprise Audit Logging
         services.AddScoped<Dreamflykit.Application.Audit.Interfaces.IAuditLogService, Dreamflykit.Infrastructure.Audit.AuditLogService>();
 
+        // Universal Category Explore Service
+        services.AddScoped<Dreamflykit.Application.CategoryExplore.Interfaces.ICategoryExploreService, Dreamflykit.Infrastructure.CategoryExplore.CategoryExploreService>();
+
         // Shipping & Fulfillment Provider
         services.AddScoped<Dreamflykit.Application.Shipping.Interfaces.IShippingService, Dreamflykit.Infrastructure.Shipping.DefaultShippingService>();
     }
