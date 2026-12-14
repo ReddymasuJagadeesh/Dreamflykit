@@ -68,20 +68,19 @@ public static class InfrastructureServiceCollectionExtensions
         IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString =
-            configuration.GetConnectionString(
-                "DefaultConnection");
-
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' was not found.");
-        }
+        var resolved = PostgresConnectionStringResolver.Resolve(configuration);
 
         services.AddDbContext<DreamflykitDbContext>(
             options =>
             {
-                options.UseNpgsql(connectionString);
+                options.UseNpgsql(resolved.ConnectionString, npgsql =>
+                {
+                    npgsql.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null);
+                    npgsql.CommandTimeout(60);
+                });
             });
     }
 
@@ -366,11 +365,16 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddMemoryCache();
 
         var redisConnection = configuration.GetConnectionString("Redis");
+        if (string.IsNullOrWhiteSpace(redisConnection))
+        {
+            redisConnection = configuration["REDIS_URL"];
+        }
+
         if (!string.IsNullOrWhiteSpace(redisConnection))
         {
             try
             {
-                var configOptions = ConfigurationOptions.Parse(redisConnection);
+                var configOptions = ParseRedisConfiguration(redisConnection);
                 configOptions.AbortOnConnectFail = false;
                 configOptions.ConnectTimeout = 3000;
                 configOptions.SyncTimeout = 3000;
@@ -397,6 +401,47 @@ public static class InfrastructureServiceCollectionExtensions
         }
 
         services.AddSingleton<ICacheService, CacheService>();
+    }
+
+    private static ConfigurationOptions ParseRedisConfiguration(string rawRedisConnection)
+    {
+        var trimmed = rawRedisConnection.Trim().Trim('"', '\'');
+        if ((trimmed.StartsWith("redis://", StringComparison.OrdinalIgnoreCase) ||
+             trimmed.StartsWith("rediss://", StringComparison.OrdinalIgnoreCase)) &&
+            Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+        {
+            var options = new ConfigurationOptions
+            {
+                Ssl = string.Equals(uri.Scheme, "rediss", StringComparison.OrdinalIgnoreCase)
+            };
+            options.EndPoints.Add(uri.Host, uri.Port > 0 ? uri.Port : 6379);
+
+            if (!string.IsNullOrEmpty(uri.UserInfo))
+            {
+                var sep = uri.UserInfo.IndexOf(':');
+                if (sep >= 0)
+                {
+                    var user = Uri.UnescapeDataString(uri.UserInfo[..sep]);
+                    var pass = Uri.UnescapeDataString(uri.UserInfo[(sep + 1)..]);
+                    if (!string.IsNullOrEmpty(user) && !string.Equals(user, "default", StringComparison.OrdinalIgnoreCase))
+                    {
+                        options.User = user;
+                    }
+                    if (!string.IsNullOrEmpty(pass))
+                    {
+                        options.Password = pass;
+                    }
+                }
+                else
+                {
+                    options.Password = Uri.UnescapeDataString(uri.UserInfo);
+                }
+            }
+
+            return options;
+        }
+
+        return ConfigurationOptions.Parse(trimmed);
     }
 
     private static void RegisterEmail(

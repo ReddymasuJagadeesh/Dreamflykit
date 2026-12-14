@@ -26,11 +26,12 @@ public sealed class DreamflykitDbContextFactory : IDesignTimeDbContextFactory<Dr
             .AddEnvironmentVariables()
             .Build();
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Host=localhost;Port=5432;Database=dreamflykit_dev;Username=postgres;Password=postgres";
+        var resolved = PostgresConnectionStringResolver.ResolveOrFallback(
+            configuration,
+            "Host=localhost;Port=5432;Database=dreamflykit_dev;Username=postgres;Password=postgres");
 
         var optionsBuilder = new DbContextOptionsBuilder<DreamflykitDbContext>();
-        optionsBuilder.UseNpgsql(connectionString);
+        optionsBuilder.UseNpgsql(resolved.ConnectionString);
 
         return new DreamflykitDbContext(optionsBuilder.Options);
     }
