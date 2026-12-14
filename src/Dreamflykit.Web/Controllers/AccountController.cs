@@ -1,8 +1,8 @@
 using Dreamflykit.Application.Email.Interfaces;
-using Dreamflykit.Infrastructure.Identity;
+using Dreamflykit.Application.Identity.Interfaces;
+using Dreamflykit.Application.Identity.Models;
 using Dreamflykit.Web.Models.Account;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -16,21 +16,18 @@ namespace Dreamflykit.Web.Controllers;
 /// - Url.IsLocalUrl() check before all redirects using user-supplied URLs.
 /// - No information leakage on login failure (generic error message).
 /// - Password hashed by ASP.NET Identity — never stored plain text.
-/// - Account lockout after 5 failed attempts (configured in Program.cs).
+/// - Account lockout after 5 failed attempts (configured in Infrastructure DI).
 /// </summary>
 public sealed class AccountController : Controller
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IAuthService _authService;
     private readonly IEmailService? _emailService;
 
     public AccountController(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
+        IAuthService authService,
         IEmailService? emailService = null)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
+        _authService = authService;
         _emailService = emailService;
     }
 
@@ -40,12 +37,12 @@ public sealed class AccountController : Controller
 
     [HttpGet("/Account/Login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null, CancellationToken cancellationToken = default)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            var user = await _userManager.GetUserAsync(User);
-            return await RedirectToLocalAsync(returnUrl, user);
+            var user = await _authService.GetCurrentUserAsync(User, cancellationToken);
+            return RedirectToLocal(returnUrl, user);
         }
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -53,17 +50,17 @@ public sealed class AccountController : Controller
 
     [HttpGet("/Seller/Login")]
     [AllowAnonymous]
-    public async Task<IActionResult> SellerLogin(string? returnUrl = null)
+    public async Task<IActionResult> SellerLogin(string? returnUrl = null, CancellationToken cancellationToken = default)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user != null && await _userManager.IsInRoleAsync(user, "Seller"))
+            var user = await _authService.GetCurrentUserAsync(User, cancellationToken);
+            if (user != null && user.Roles.Contains("Seller", StringComparer.OrdinalIgnoreCase))
             {
                 return Redirect("/Seller/Products");
             }
 
-            return await RedirectToLocalAsync(returnUrl, user);
+            return RedirectToLocal(returnUrl, user);
         }
 
         return View("~/Views/Account/SellerLogin.cshtml", new LoginViewModel { ReturnUrl = returnUrl ?? "/Seller/Products" });
@@ -87,16 +84,15 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(
+        var result = await _authService.PasswordSignInAsync(
             model.Email,
             model.Password,
             model.RememberMe,
-            lockoutOnFailure: true);   // Honour lockout policy
+            cancellationToken);
 
         if (result.Succeeded)
         {
-            var user = await _userManager.FindByEmailAsync(model.Email);
-            return await RedirectToLocalAsync(model.ReturnUrl, user);
+            return RedirectToLocal(model.ReturnUrl, result.User);
         }
 
         if (result.RequiresTwoFactor)
@@ -158,31 +154,25 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var user = new ApplicationUser
-        {
-            UserName = model.Email,
-            Email = model.Email,
-            FirstName = model.FirstName,
-            LastName = model.LastName,
-            PhoneNumber = model.PhoneNumber,
-            IsActive = true
-        };
-
-        var result = await _userManager.CreateAsync(
-            user,
-            model.Password);
+        var result = await _authService.RegisterCustomerAsync(
+            new RegisterUserRequest
+            {
+                Email = model.Email,
+                Password = model.Password,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                PhoneNumber = model.PhoneNumber
+            },
+            cancellationToken);
 
         if (result.Succeeded)
         {
-            await _userManager.AddToRoleAsync(user, "Customer");
-            await _signInManager.SignInAsync(user, isPersistent: false);
-
             return RedirectToLocal(model.ReturnUrl);
         }
 
         foreach (var error in result.Errors)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(string.Empty, error);
         }
 
         return View(model);
@@ -194,10 +184,9 @@ public sealed class AccountController : Controller
 
     [HttpGet("/Account/LoginWith2fa")]
     [AllowAnonymous]
-    public async Task<IActionResult> LoginWith2fa(bool rememberMe, string? returnUrl = null)
+    public async Task<IActionResult> LoginWith2fa(bool rememberMe, string? returnUrl = null, CancellationToken cancellationToken = default)
     {
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-        if (user == null)
+        if (!await _authService.HasPendingTwoFactorUserAsync(cancellationToken))
         {
             return RedirectToAction(nameof(Login));
         }
@@ -220,25 +209,20 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-        if (user == null)
+        if (!await _authService.HasPendingTwoFactorUserAsync(cancellationToken))
         {
             return RedirectToAction(nameof(Login));
         }
 
-        var authenticatorCode = model.TwoFactorCode
-            .Replace(" ", string.Empty)
-            .Replace("-", string.Empty)
-            .Trim();
-
-        var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(
-            authenticatorCode,
+        var result = await _authService.TwoFactorAuthenticatorSignInAsync(
+            model.TwoFactorCode,
             model.RememberMe,
-            model.RememberMachine);
+            model.RememberMachine,
+            cancellationToken);
 
         if (result.Succeeded)
         {
-            return await RedirectToLocalAsync(model.ReturnUrl, user);
+            return RedirectToLocal(model.ReturnUrl, result.User);
         }
 
         if (result.IsLockedOut)
@@ -253,10 +237,9 @@ public sealed class AccountController : Controller
 
     [HttpGet("/Account/LoginWithRecoveryCode")]
     [AllowAnonymous]
-    public async Task<IActionResult> LoginWithRecoveryCode(string? returnUrl = null)
+    public async Task<IActionResult> LoginWithRecoveryCode(string? returnUrl = null, CancellationToken cancellationToken = default)
     {
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-        if (user == null)
+        if (!await _authService.HasPendingTwoFactorUserAsync(cancellationToken))
         {
             return RedirectToAction(nameof(Login));
         }
@@ -275,18 +258,16 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-        if (user == null)
+        if (!await _authService.HasPendingTwoFactorUserAsync(cancellationToken))
         {
             return RedirectToAction(nameof(Login));
         }
 
-        var recoveryCode = model.RecoveryCode.Replace(" ", string.Empty).Trim();
-        var result = await _signInManager.TwoFactorRecoveryCodeSignInAsync(recoveryCode);
+        var result = await _authService.TwoFactorRecoveryCodeSignInAsync(model.RecoveryCode, cancellationToken);
 
         if (result.Succeeded)
         {
-            return await RedirectToLocalAsync(model.ReturnUrl, user);
+            return RedirectToLocal(model.ReturnUrl, result.User);
         }
 
         if (result.IsLockedOut)
@@ -308,10 +289,10 @@ public sealed class AccountController : Controller
     [HttpGet("/Account/Logout")]
     [HttpGet("/Seller/Logout")]
     [IgnoreAntiforgeryToken]
-    public async Task<IActionResult> Logout()
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
         var wasSeller = User.IsInRole("Seller");
-        await _signInManager.SignOutAsync();
+        await _authService.SignOutAsync(cancellationToken);
 
         if (wasSeller || Request.Path.Value?.Contains("/Seller", StringComparison.OrdinalIgnoreCase) == true)
         {
@@ -338,9 +319,9 @@ public sealed class AccountController : Controller
 
     [HttpGet("/Account/Profile")]
     [Authorize]
-    public async Task<IActionResult> Profile()
+    public async Task<IActionResult> Profile(CancellationToken cancellationToken)
     {
-        var user = await _userManager.GetUserAsync(User);
+        var user = await _authService.GetCurrentUserAsync(User, cancellationToken);
 
         if (user is null)
         {
@@ -374,10 +355,9 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user != null)
+        var code = await _authService.GeneratePasswordResetTokenAsync(model.Email, cancellationToken);
+        if (code != null)
         {
-            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
             var callbackUrl = Url.Action(
                 nameof(ResetPassword),
                 "Account",
@@ -430,14 +410,12 @@ public sealed class AccountController : Controller
             return View(model);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user == null)
-        {
-            // Do not reveal that the user does not exist
-            return RedirectToAction(nameof(ResetPasswordConfirmation));
-        }
+        var result = await _authService.ResetPasswordAsync(
+            model.Email,
+            model.Code,
+            model.Password,
+            cancellationToken);
 
-        var result = await _userManager.ResetPasswordAsync(user, model.Code, model.Password);
         if (result.Succeeded)
         {
             return RedirectToAction(nameof(ResetPasswordConfirmation));
@@ -445,7 +423,7 @@ public sealed class AccountController : Controller
 
         foreach (var error in result.Errors)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(string.Empty, error);
         }
 
         return View(model);
@@ -462,33 +440,22 @@ public sealed class AccountController : Controller
     // PRIVATE HELPERS
     // ============================================================
 
-    private async Task<IActionResult> RedirectToLocalAsync(string? returnUrl, ApplicationUser? user)
+    private IActionResult RedirectToLocal(string? returnUrl, UserProfileDto? user = null)
     {
         if (user != null)
         {
-            if (await _userManager.IsInRoleAsync(user, "SuperAdmin") ||
-                await _userManager.IsInRoleAsync(user, "Admin"))
+            if (user.Roles.Contains("SuperAdmin", StringComparer.OrdinalIgnoreCase) ||
+                user.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
             {
                 return Redirect("/Admin");
             }
 
-            if (await _userManager.IsInRoleAsync(user, "Seller"))
+            if (user.Roles.Contains("Seller", StringComparer.OrdinalIgnoreCase))
             {
                 return Redirect("/Seller/Products");
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(returnUrl) &&
-            Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-
-        return RedirectToAction("Index", "Home");
-    }
-
-    private IActionResult RedirectToLocal(string? returnUrl)
-    {
         if (!string.IsNullOrWhiteSpace(returnUrl) &&
             Url.IsLocalUrl(returnUrl))
         {

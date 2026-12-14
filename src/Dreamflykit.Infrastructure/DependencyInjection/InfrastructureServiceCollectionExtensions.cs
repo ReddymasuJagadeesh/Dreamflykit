@@ -1,5 +1,14 @@
+using Dreamflykit.Application.Admin.Interfaces;
+using Dreamflykit.Application.Content.Interfaces;
 using Dreamflykit.Application.Email.Interfaces;
+using Dreamflykit.Application.Health;
+using Dreamflykit.Application.Identity.Interfaces;
+using Dreamflykit.Application.Seller.Interfaces;
+using Dreamflykit.Infrastructure.Admin;
+using Dreamflykit.Infrastructure.Content;
 using Dreamflykit.Infrastructure.Email;
+using Dreamflykit.Infrastructure.Health;
+using Dreamflykit.Infrastructure.Seller;
 using Dreamflykit.Application.Addressing.Interfaces;
 using Dreamflykit.Application.Addressing.Services;
 using Dreamflykit.Application.Caching.Interfaces;
@@ -32,10 +41,12 @@ using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Application.Media.Options;
 using Dreamflykit.Infrastructure.Media;
 using Dreamflykit.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using StackExchange.Redis;
 
 namespace Dreamflykit.Infrastructure.DependencyInjection;
@@ -44,7 +55,8 @@ public static class InfrastructureServiceCollectionExtensions
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment? environment = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
@@ -53,7 +65,7 @@ public static class InfrastructureServiceCollectionExtensions
             services,
             configuration);
 
-        RegisterIdentity(services);
+        RegisterIdentity(services, environment);
 
         RegisterApplicationServices(services, configuration);
 
@@ -84,8 +96,28 @@ public static class InfrastructureServiceCollectionExtensions
             });
     }
 
+    public static async Task InitializeDreamflykitDatabaseAsync(
+        this IServiceProvider services,
+        string? webRootPath,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<DreamflykitDbContext>();
+        await dbContext.Database.MigrateAsync(cancellationToken);
+        await DatabaseSeeder.SeedCatalogIfEmptyAsync(dbContext, cancellationToken);
+
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        await DatabaseSeeder.SeedRolesAndSuperAdminAsync(userManager, roleManager);
+        await DatabaseSeeder.SeedMediaAndSectionsIfEmptyAsync(dbContext, userManager, cancellationToken);
+        await DatabaseSeeder.SeedCategoryHubsFromFilesAsync(dbContext, webRootPath ?? string.Empty, cancellationToken);
+    }
+
     private static void RegisterIdentity(
-        IServiceCollection services)
+        IServiceCollection services,
+        IHostEnvironment? environment)
     {
         services
             .AddIdentityCore<ApplicationUser>(
@@ -105,11 +137,24 @@ public static class InfrastructureServiceCollectionExtensions
                         TimeSpan.FromMinutes(15);
 
                     options.Lockout.AllowedForNewUsers = true;
+
+                    options.SignIn.RequireConfirmedEmail = false;
+                    options.SignIn.RequireConfirmedPhoneNumber = false;
                 })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<DreamflykitDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
+
+        services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
+            })
+            .AddIdentityCookies();
+
+        var isDevelopment = environment?.IsDevelopment() == true;
 
         services.ConfigureApplicationCookie(
             options =>
@@ -130,14 +175,37 @@ public static class InfrastructureServiceCollectionExtensions
 
                 options.Cookie.HttpOnly = true;
 
-                options.Cookie.SecurePolicy =
-                    Microsoft.AspNetCore.Http.CookieSecurePolicy.Always;
+                options.Cookie.SecurePolicy = isDevelopment
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always;
 
                 options.Cookie.SameSite =
-                    Microsoft.AspNetCore.Http.SameSiteMode.Lax;
+                    SameSiteMode.Lax;
 
                 options.Cookie.IsEssential = true;
             });
+
+        services.AddScoped<IUserProfileLookupService, UserProfileLookupService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAdminMfaService, AdminMfaService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
+        services.AddScoped<IAdminSellerService, AdminSellerService>();
+
+        services.AddScoped<IDatabaseHealthProbe, DatabaseHealthProbe>();
+        services.AddScoped<IMediaDeliveryService, MediaDeliveryService>();
+        services.AddScoped<IHubMediaUploadService, HubMediaUploadService>();
+        services.AddScoped<IHeroSliderSettingsService, HeroSliderSettingsService>();
+        services.AddScoped<IHomeContentService, HomeContentService>();
+        services.AddScoped<IBannerAdminService, BannerAdminService>();
+        services.AddScoped<IHomepageSectionAdminService, HomepageSectionAdminService>();
+        services.AddScoped<IHeaderAdAdminService, HeaderAdAdminService>();
+        services.AddScoped<ILandingPageService, LandingPageService>();
+
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+        services.AddScoped<IAdminOrderService, AdminOrderService>();
+        services.AddScoped<IAdminCategoryService, AdminCategoryService>();
+        services.AddScoped<IAdminProductService, AdminProductService>();
+        services.AddScoped<ISellerPortalService, SellerPortalService>();
     }
 
     private static void RegisterApplicationServices(

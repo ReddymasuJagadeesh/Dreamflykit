@@ -2,15 +2,14 @@ using System.Security.Claims;
 using System.Text.Json;
 using Dreamflykit.Application.Addressing.Interfaces;
 using Dreamflykit.Application.Cart.Interfaces;
+using Dreamflykit.Application.Identity.Interfaces;
 using Dreamflykit.Application.Orders.Interfaces;
 using Dreamflykit.Application.Orders.Models;
 using Dreamflykit.Application.Payments.Interfaces;
 using Dreamflykit.Application.Payments.Models;
 using Dreamflykit.Domain.Common;
-using Dreamflykit.Infrastructure.Identity;
 using Dreamflykit.Web.Models.Orders;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -24,20 +23,20 @@ public sealed class CheckoutController : Controller
     private readonly IAddressService _addressService;
     private readonly IOrderService _orderService;
     private readonly IPaymentService _paymentService;
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUserProfileLookupService _userProfileLookup;
 
     public CheckoutController(
         ICartService cartService,
         IAddressService addressService,
         IOrderService orderService,
         IPaymentService paymentService,
-        UserManager<ApplicationUser> userManager)
+        IUserProfileLookupService userProfileLookup)
     {
         _cartService = cartService;
         _addressService = addressService;
         _orderService = orderService;
         _paymentService = paymentService;
-        _userManager = userManager;
+        _userProfileLookup = userProfileLookup;
     }
 
     [HttpGet("")]
@@ -111,7 +110,7 @@ public sealed class CheckoutController : Controller
             // Online Payment Flow (Cashfree / UPI / Cards)
             if (string.Equals(model.PaymentMethod, "ONLINE", StringComparison.OrdinalIgnoreCase))
             {
-                var user = await _userManager.FindByIdAsync(userId.ToString());
+                var user = await _userProfileLookup.GetByIdAsync(userId, cancellationToken);
                 var returnUrl = Url.Action("Payment", "Checkout", new { orderNumber }, Request.Scheme) ?? "";
 
                 var sessionResult = await _paymentService.CreatePaymentSessionAsync(new PaymentSessionRequest
@@ -121,7 +120,7 @@ public sealed class CheckoutController : Controller
                     Amount = cartSubtotal,
                     Currency = "INR",
                     CustomerId = userId,
-                    CustomerName = user != null ? $"{user.FirstName} {user.LastName}".Trim() : "Customer",
+                    CustomerName = user != null && !string.IsNullOrWhiteSpace(user.FullName) ? user.FullName : "Customer",
                     CustomerEmail = user?.Email ?? "",
                     CustomerPhone = user?.PhoneNumber ?? "",
                     ReturnUrl = returnUrl

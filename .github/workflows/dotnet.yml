@@ -35,27 +35,18 @@ jobs:
       - name: Display SDK information
         run: dotnet --info
 
-      - name: Restore web application dependencies
-        run: dotnet restore src/Dreamflykit.Web/Dreamflykit.Web.csproj
+      - name: Restore solution dependencies
+        run: dotnet restore Dreamflykit/Dreamflykit.slnx
 
-      - name: Restore test project dependencies
-        run: dotnet restore tests/Dreamflykit.Tests/Dreamflykit.Tests.csproj
-
-      - name: Build web application
+      - name: Build solution
         run: >
-          dotnet build src/Dreamflykit.Web/Dreamflykit.Web.csproj
-          --configuration Release
-          --no-restore
-
-      - name: Build test project
-        run: >
-          dotnet build tests/Dreamflykit.Tests/Dreamflykit.Tests.csproj
+          dotnet build Dreamflykit/Dreamflykit.slnx
           --configuration Release
           --no-restore
 
       - name: Run automated tests
         run: >
-          dotnet test tests/Dreamflykit.Tests/Dreamflykit.Tests.csproj
+          dotnet test Dreamflykit/Dreamflykit.slnx
           --configuration Release
           --no-build
           --no-restore

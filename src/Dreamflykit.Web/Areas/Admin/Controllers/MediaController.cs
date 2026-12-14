@@ -2,10 +2,8 @@ using Dreamflykit.Application.Common;
 using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Application.Media.Models;
 using Dreamflykit.Domain.Media;
-using Dreamflykit.Infrastructure.Persistence;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
@@ -14,18 +12,15 @@ public sealed class MediaController : AdminBaseController
 {
     private readonly IMediaService _mediaService;
     private readonly IMediaPermissionService _permissionService;
-    private readonly DreamflykitDbContext _db;
     private readonly ILogger<MediaController> _logger;
 
     public MediaController(
         IMediaService mediaService,
         IMediaPermissionService permissionService,
-        DreamflykitDbContext db,
         ILogger<MediaController> logger)
     {
         _mediaService = mediaService;
         _permissionService = permissionService;
-        _db = db;
         _logger = logger;
     }
 
@@ -156,75 +151,13 @@ public sealed class MediaController : AdminBaseController
             return NotFound();
         }
 
-        var usages = new List<MediaUsageItem>();
-
-        // Check products
-        var productReferences = await _db.ProductMedia
-            .AsNoTracking()
-            .Where(pm => pm.MediaAssetId == id)
-            .Join(_db.Products, pm => pm.ProductId, p => p.Id, (pm, p) => new { p.Id, p.Name })
-            .ToListAsync(cancellationToken);
-
-        foreach (var p in productReferences)
+        var rawUsages = await _mediaService.GetUsagesAsync(id, cancellationToken);
+        var usages = rawUsages.Select(u => new MediaUsageItem
         {
-            usages.Add(new MediaUsageItem
-            {
-                ResourceType = "Product",
-                ResourceTitle = p.Name,
-                ResourceUrl = $"/Admin/Products/Edit/{p.Id}"
-            });
-        }
-
-        // Check categories
-        var catReferences = await _db.Categories
-            .AsNoTracking()
-            .Where(c => c.ImageMediaAssetId == id)
-            .Select(c => new { c.Id, c.Name })
-            .ToListAsync(cancellationToken);
-
-        foreach (var c in catReferences)
-        {
-            usages.Add(new MediaUsageItem
-            {
-                ResourceType = "Category",
-                ResourceTitle = c.Name,
-                ResourceUrl = $"/Admin/Categories/Edit/{c.Id}"
-            });
-        }
-
-        // Check banners
-        var bannerReferences = await _db.Banners
-            .AsNoTracking()
-            .Where(b => b.MediaAssetId == id)
-            .Select(b => new { b.Id, b.Title })
-            .ToListAsync(cancellationToken);
-
-        foreach (var b in bannerReferences)
-        {
-            usages.Add(new MediaUsageItem
-            {
-                ResourceType = "Banner",
-                ResourceTitle = b.Title,
-                ResourceUrl = $"/Admin/Banners/Edit/{b.Id}"
-            });
-        }
-
-        // Check homepage sections
-        var sectionReferences = await _db.HomepageSections
-            .AsNoTracking()
-            .Where(hs => hs.MediaAssetId == id)
-            .Select(hs => new { hs.Id, hs.Title })
-            .ToListAsync(cancellationToken);
-
-        foreach (var s in sectionReferences)
-        {
-            usages.Add(new MediaUsageItem
-            {
-                ResourceType = "Homepage Section",
-                ResourceTitle = s.Title,
-                ResourceUrl = $"/Admin/HomepageSections/Edit/{s.Id}"
-            });
-        }
+            ResourceType = u.ResourceType,
+            ResourceTitle = u.ResourceTitle,
+            ResourceUrl = u.ResourceUrl
+        }).ToList();
 
         var viewModel = new MediaDetailViewModel
         {

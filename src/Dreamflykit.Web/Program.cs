@@ -1,11 +1,7 @@
 using System.Threading.RateLimiting;
 using Dreamflykit.Infrastructure.DependencyInjection;
-using Dreamflykit.Infrastructure.Identity;
-using Dreamflykit.Infrastructure.Persistence;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args); 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -18,80 +14,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 // ------------------------------------------------------------
-// Infrastructure
+// Infrastructure (Database, Identity, Auth Cookies & Services)
 // ------------------------------------------------------------
 
 builder.Services.AddInfrastructure(
-    builder.Configuration);
-
-// ------------------------------------------------------------
-// ASP.NET Core Identity
-// ------------------------------------------------------------
-
-builder.Services
-    .AddIdentityCore<ApplicationUser>(options =>
-    {
-        // User settings
-        options.User.RequireUniqueEmail = true;
-
-        // Password policy
-        options.Password.RequiredLength = 12;
-        options.Password.RequireDigit = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireNonAlphanumeric = true;
-
-        // Lockout policy
-        options.Lockout.MaxFailedAccessAttempts = 5;
-
-        options.Lockout.DefaultLockoutTimeSpan =
-            TimeSpan.FromMinutes(15);
-
-        options.Lockout.AllowedForNewUsers = true;
-
-        // Sign-in policy
-        options.SignIn.RequireConfirmedEmail = false;
-        options.SignIn.RequireConfirmedPhoneNumber = false;
-    })
-    .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<DreamflykitDbContext>()
-    .AddSignInManager()
-    .AddDefaultTokenProviders();
-
-// ------------------------------------------------------------
-// Authentication cookie & schemes
-// ------------------------------------------------------------
-
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
-    options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
-    options.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
-})
-.AddIdentityCookies();
-
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.Cookie.Name = "Dreamflykit.Auth";
-
-    options.LoginPath = "/Account/Login";
-
-    options.AccessDeniedPath = "/Account/AccessDenied";
-
-    options.ExpireTimeSpan =
-        TimeSpan.FromHours(8);
-
-    options.SlidingExpiration = true;
-
-    options.Cookie.HttpOnly = true;
-
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
-
-    options.Cookie.SameSite =
-        SameSiteMode.Lax;
-});
+    builder.Configuration,
+    builder.Environment);
 
 // ------------------------------------------------------------
 // Web Presentation Coordinators & Security Filters
@@ -150,21 +78,10 @@ builder.Services.AddHealthChecks()
 var app = builder.Build();
 
 // ------------------------------------------------------------
-// Database Seeding
+// Database Migration & Seeding (delegated to Infrastructure)
 // ------------------------------------------------------------
 
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<DreamflykitDbContext>();
-    await dbContext.Database.MigrateAsync();
-    await DatabaseSeeder.SeedCatalogIfEmptyAsync(dbContext);
-
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-    await DatabaseSeeder.SeedRolesAndSuperAdminAsync(userManager, roleManager);
-    await DatabaseSeeder.SeedMediaAndSectionsIfEmptyAsync(dbContext, userManager);
-    await DatabaseSeeder.SeedCategoryHubsFromFilesAsync(dbContext, app.Environment.WebRootPath);
-}
+await app.Services.InitializeDreamflykitDatabaseAsync(app.Environment.WebRootPath);
 
 // ------------------------------------------------------------
 // HTTP request pipeline & Security Headers

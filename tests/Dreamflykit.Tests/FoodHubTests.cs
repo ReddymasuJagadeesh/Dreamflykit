@@ -200,6 +200,7 @@ public class FoodHubTests
             var service = new FoodHubService(cache, envMock.Object, NullLogger<FoodHubService>.Instance);
             var mediaMock = new Mock<IMediaService>();
             var urlMock = new Mock<IMediaUrlService>();
+            var uploadMock = new Mock<IHubMediaUploadService>();
 
             var uploadAsset = new Dreamflykit.Application.Media.Models.MediaAssetDto
             {
@@ -211,7 +212,7 @@ public class FoodHubTests
             urlMock.Setup(u => u.GetUrl(It.IsAny<string>()))
                    .Returns("/media/banners/food-test.webp");
 
-            var controller = new FoodHubController(service, mediaMock.Object, urlMock.Object, envMock.Object, NullLogger<FoodHubController>.Instance);
+            var controller = new FoodHubController(service, mediaMock.Object, urlMock.Object, uploadMock.Object, NullLogger<FoodHubController>.Instance);
             var user = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(new[]
             {
                 new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),

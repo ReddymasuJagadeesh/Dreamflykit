@@ -5,10 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
-[Area("Admin")]
 [Authorize(Roles = "SuperAdmin")]
 [Route("Admin/ThemeSettings")]
-public sealed class ThemeSettingsController : Controller
+public sealed class ThemeSettingsController : AdminBaseController
 {
     private readonly IThemeSettingService _themeService;
     private readonly ILogger<ThemeSettingsController> _logger;

@@ -2805,18 +2805,6 @@ public sealed class EducationLoanCourseDto
     public string ApplyButtonUrl { get; set; } = "#apply-loan-modal";
 }
 
-public sealed class EducationLoanApplicationLeadDto
-{
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
-    public string TargetCountry { get; set; } = string.Empty;
-    public string DesiredLoanAmount { get; set; } = string.Empty;
-    public string CourseOrProgram { get; set; } = string.Empty;
-    public string CollateralType { get; set; } = "Non-Collateral";
-    public string Notes { get; set; } = string.Empty;
-}
-
 public sealed class EducationLoanCountryOptionDto
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
@@ -3174,17 +3162,6 @@ public sealed class ConsultancyStatDto
 {
     public string Value { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
-}
-
-public sealed class ConsultancyLeadDto
-{
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
-    public string TargetDegree { get; set; } = string.Empty;
-    public string DestinationCountry { get; set; } = string.Empty;
-    public string InterestedProgram { get; set; } = string.Empty;
-    public string Message { get; set; } = string.Empty;
 }
 
 // -------------------------------------------------------------

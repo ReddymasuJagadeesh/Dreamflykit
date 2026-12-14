@@ -1,4 +1,6 @@
 using Dreamflykit.Application.StudyHub.Interfaces;
+using Dreamflykit.Contracts.Common;
+using Dreamflykit.Contracts.StudyAbroad;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dreamflykit.Web.Controllers;
@@ -54,24 +56,22 @@ public sealed class StudyAbroadHubController : Controller
     [HttpPost("apply-loan")]
     [HttpPost("/apply-loan")]
     [IgnoreAntiforgeryToken]
-    public IActionResult SubmitLoanApplication([FromBody] Application.StudyHub.Models.EducationLoanApplicationLeadDto lead)
+    public IActionResult SubmitLoanApplication([FromBody] EducationLoanApplicationLeadDto lead)
     {
         if (lead == null || string.IsNullOrWhiteSpace(lead.FullName))
         {
-            return Json(new { success = false, message = "Please enter your full name." });
+            return Json(new ApiOperationResponse(false, "Please enter your full name."));
         }
 
         if (string.IsNullOrWhiteSpace(lead.PhoneNumber) && string.IsNullOrWhiteSpace(lead.Email))
         {
-            return Json(new { success = false, message = "Please provide your phone number or email address." });
+            return Json(new ApiOperationResponse(false, "Please provide your phone number or email address."));
         }
 
         // Return positive confirmation with immediate next steps
-        return Json(new
-        {
-            success = true,
-            message = $"Thank you {lead.FullName}! Your loan eligibility application has been registered. Our international education loan specialist will contact you on {(!string.IsNullOrWhiteSpace(lead.PhoneNumber) ? lead.PhoneNumber : lead.Email)} within 24 hours."
-        });
+        return Json(new ApiOperationResponse(
+            true,
+            $"Thank you {lead.FullName}! Your loan eligibility application has been registered. Our international education loan specialist will contact you on {(!string.IsNullOrWhiteSpace(lead.PhoneNumber) ? lead.PhoneNumber : lead.Email)} within 24 hours."));
     }
 
     [HttpGet("consultancy")]
@@ -91,23 +91,21 @@ public sealed class StudyAbroadHubController : Controller
     [HttpPost("consultancy-lead")]
     [HttpPost("/consultancy-lead")]
     [IgnoreAntiforgeryToken]
-    public IActionResult SubmitConsultancyLead([FromBody] Application.StudyHub.Models.ConsultancyLeadDto lead)
+    public IActionResult SubmitConsultancyLead([FromBody] ConsultancyLeadDto lead)
     {
         if (lead == null || string.IsNullOrWhiteSpace(lead.FullName))
         {
-            return Json(new { success = false, message = "Please enter your full name." });
+            return Json(new ApiOperationResponse(false, "Please enter your full name."));
         }
 
         if (string.IsNullOrWhiteSpace(lead.PhoneNumber) && string.IsNullOrWhiteSpace(lead.Email))
         {
-            return Json(new { success = false, message = "Please provide your phone number or email address." });
+            return Json(new ApiOperationResponse(false, "Please provide your phone number or email address."));
         }
 
-        return Json(new
-        {
-            success = true,
-            message = $"Thank you, {lead.FullName}! Your free 1-on-1 study abroad consultation session has been reserved. Our senior international advisor will contact you on {(!string.IsNullOrWhiteSpace(lead.PhoneNumber) ? lead.PhoneNumber : lead.Email)} within 24 hours."
-        });
+        return Json(new ApiOperationResponse(
+            true,
+            $"Thank you, {lead.FullName}! Your free 1-on-1 study abroad consultation session has been reserved. Our senior international advisor will contact you on {(!string.IsNullOrWhiteSpace(lead.PhoneNumber) ? lead.PhoneNumber : lead.Email)} within 24 hours."));
     }
 
     [HttpGet("{slug}")]

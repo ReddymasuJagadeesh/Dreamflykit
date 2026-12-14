@@ -1,26 +1,23 @@
 using Dreamflykit.Application.CategoryShowcase.Interfaces;
 using Dreamflykit.Application.CategoryShowcase.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Hosting;
+using Dreamflykit.Application.Media.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
-[Area("Admin")]
-[Authorize(Roles = "Admin,SuperAdmin")]
-public class CategorySlidersController : Controller
+public class CategorySlidersController : AdminBaseController
 {
     private readonly ICategoryThreeSectionSliderService _sliderService;
-    private readonly IWebHostEnvironment _env;
+    private readonly IHubMediaUploadService _uploadService;
     private readonly ILogger<CategorySlidersController> _logger;
 
     public CategorySlidersController(
         ICategoryThreeSectionSliderService sliderService,
-        IWebHostEnvironment env,
+        IHubMediaUploadService uploadService,
         ILogger<CategorySlidersController> logger)
     {
         _sliderService = sliderService;
-        _env = env;
+        _uploadService = uploadService;
         _logger = logger;
     }
 
@@ -80,21 +77,8 @@ public class CategorySlidersController : Controller
 
         try
         {
-            var uploadDir = Path.Combine(_env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "images", "category-sliders");
-            if (!Directory.Exists(uploadDir))
-            {
-                Directory.CreateDirectory(uploadDir);
-            }
-
-            var fileName = $"slider_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}{ext}";
-            var filePath = Path.Combine(uploadDir, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-
-            var publicUrl = $"/images/category-sliders/{fileName}";
+            await using var stream = file.OpenReadStream();
+            var publicUrl = await _uploadService.SaveLocalAssetAsync(["images", "category-sliders"], "slider_", ext, stream);
             return Json(new { success = true, url = publicUrl });
         }
         catch (Exception ex)

@@ -1,59 +1,29 @@
-using Dreamflykit.Application.Media.Interfaces;
-using Dreamflykit.Domain.Media;
-using Dreamflykit.Infrastructure.Persistence;
+using Dreamflykit.Application.Content.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Dreamflykit.Web.Controllers;
 
 [Route("pages")]
 public sealed class PagesController : Controller
 {
-    private readonly DreamflykitDbContext _db;
-    private readonly IMediaUrlService _urlService;
+    private readonly ILandingPageService _landingPageService;
 
-    public PagesController(
-        DreamflykitDbContext db,
-        IMediaUrlService urlService)
+    public PagesController(ILandingPageService landingPageService)
     {
-        _db = db;
-        _urlService = urlService;
+        _landingPageService = landingPageService;
     }
 
     [HttpGet("{slug}")]
     public async Task<IActionResult> Detail(string slug, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(slug))
+        var page = await _landingPageService.GetPublishedBySlugAsync(slug, cancellationToken);
+        if (page is null)
         {
             return NotFound();
-        }
-
-        var normalizedSlug = slug.Trim().ToLowerInvariant();
-
-        var page = await _db.LandingPages
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Slug == normalizedSlug, cancellationToken);
-
-        if (page is null || page.Status != LandingPageStatus.Published)
-        {
-            return NotFound();
-        }
-
-        string? heroImageUrl = null;
-        if (page.HeroMediaAssetId.HasValue)
-        {
-            var media = await _db.MediaAssets
-                .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == page.HeroMediaAssetId.Value, cancellationToken);
-
-            if (media is not null)
-            {
-                heroImageUrl = _urlService.GetUrl(media.ObjectKey);
-            }
         }
 
         ViewData["Title"] = page.Title;
-        ViewData["HeroImageUrl"] = heroImageUrl;
+        ViewData["HeroImageUrl"] = page.HeroImageUrl;
 
         return View(page);
     }

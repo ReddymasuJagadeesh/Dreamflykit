@@ -51,6 +51,10 @@ public interface IMediaService
         MediaLibraryQuery query,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<MediaUsageDto>> GetUsagesAsync(
+        Guid mediaAssetId,
+        CancellationToken cancellationToken = default);
+
     // ---------------------------------------------------------------
     // Update
     // ---------------------------------------------------------------

@@ -1,35 +1,25 @@
+using Dreamflykit.Application.Admin.Interfaces;
+using Dreamflykit.Application.Admin.Models;
 using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Application.Media.Models;
-using Dreamflykit.Domain.Catalog;
 using Dreamflykit.Domain.Media;
-using Dreamflykit.Infrastructure.Persistence;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-
-using Dreamflykit.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
 [Route("Admin/[controller]")]
 public sealed class ProductsController : AdminBaseController
 {
-    private readonly DreamflykitDbContext _dbContext;
+    private readonly IAdminProductService _productService;
     private readonly IMediaService _mediaService;
-    private readonly IMediaUrlService _urlService;
-    private readonly UserManager<ApplicationUser> _userManager;
 
     public ProductsController(
-        DreamflykitDbContext dbContext,
-        IMediaService mediaService,
-        IMediaUrlService urlService,
-        UserManager<ApplicationUser> userManager)
+        IAdminProductService productService,
+        IMediaService mediaService)
     {
-        _dbContext = dbContext;
+        _productService = productService;
         _mediaService = mediaService;
-        _urlService = urlService;
-        _userManager = userManager;
     }
 
     private async Task<(Guid? AssetId, string? ErrorMessage)> UploadProductMediaFileAsync(IFormFile? file, Guid productId, string altText, CancellationToken cancellationToken)
@@ -37,12 +27,12 @@ public sealed class ProductsController : AdminBaseController
         if (file is null || file.Length == 0) return (null, "No file selected.");
 
         await using var stream = file.OpenReadStream();
-        var request = new Dreamflykit.Application.Media.Models.MediaUploadRequest
+        var request = new MediaUploadRequest
         {
             FileStream = stream,
             OriginalFileName = file.FileName,
             ContentType = file.ContentType,
-            MediaType = Dreamflykit.Domain.Media.MediaType.Product,
+            MediaType = MediaType.Product,
             OwnerId = productId,
             AltText = !string.IsNullOrWhiteSpace(altText) ? altText : Path.GetFileNameWithoutExtension(file.FileName),
             UploadedBy = CurrentUserId != Guid.Empty ? CurrentUserId : Guid.NewGuid()
@@ -60,187 +50,54 @@ public sealed class ProductsController : AdminBaseController
         [FromQuery] Guid? sellerId,
         CancellationToken cancellationToken)
     {
-        var pendingApprovalCount = await _dbContext.Products
-            .CountAsync(p => p.ApprovalStatus == ProductApprovalStatus.PendingApproval, cancellationToken);
+        var result = await _productService.GetProductsAsync(search, categoryId, status, sellerId, cancellationToken);
 
-        var query = _dbContext.Products.AsNoTracking().AsQueryable();
-
-        if (categoryId.HasValue)
+        var products = result.Products.Select(p => new AdminProductListItemViewModel
         {
-            query = query.Where(p => p.CategoryId == categoryId.Value);
-        }
-
-        if (sellerId.HasValue)
-        {
-            query = query.Where(p => p.SellerId == sellerId.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(status))
-        {
-            if (status.Equals("PendingApproval", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(p => p.ApprovalStatus == ProductApprovalStatus.PendingApproval);
-            }
-            else if (status.Equals("Approved", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(p => p.ApprovalStatus == ProductApprovalStatus.Approved);
-            }
-            else if (status.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(p => p.ApprovalStatus == ProductApprovalStatus.Rejected);
-            }
-            else if (status.Equals("SellerOnly", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(p => p.SellerId != null);
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim().ToLowerInvariant();
-            query = query.Where(p => p.Name.ToLower().Contains(term) || p.Slug.Contains(term));
-        }
-
-        var totalCount = await query.CountAsync(cancellationToken);
-
-        var rawProducts = await query
-            .OrderByDescending(p => p.ApprovalStatus == ProductApprovalStatus.PendingApproval)
-            .ThenBy(p => p.DisplayOrder)
-            .ThenBy(p => p.Name)
-            .Take(100)
-            .Select(p => new
-            {
-                ProductId = p.Id,
-                Name = p.Name,
-                Slug = p.Slug,
-                SellerId = p.SellerId,
-                ApprovalStatus = p.ApprovalStatus,
-                IsPromoted = p.IsPromoted,
-                RejectionReason = p.RejectionReason,
-                CategoryName = _dbContext.Categories
-                    .Where(c => c.Id == p.CategoryId)
-                    .Select(c => c.Name)
-                    .FirstOrDefault() ?? "Uncategorized",
-                SellingPrice = _dbContext.ProductVariants
-                    .Where(v => v.ProductId == p.Id && v.IsActive)
-                    .OrderBy(v => v.SellingPrice)
-                    .Select(v => v.SellingPrice)
-                    .FirstOrDefault(),
-                Mrp = _dbContext.ProductVariants
-                    .Where(v => v.ProductId == p.Id && v.IsActive)
-                    .OrderBy(v => v.SellingPrice)
-                    .Select(v => v.Mrp)
-                    .FirstOrDefault(),
-                MediaInfo = _dbContext.ProductMedia
-                    .Where(m => m.ProductId == p.Id && m.IsActive)
-                    .OrderBy(m => m.DisplayOrder)
-                    .Select(m => new { m.MediaUrl, m.MediaAssetId })
-                    .FirstOrDefault(),
-                IsActive = p.IsActive,
-                IsFeatured = p.IsFeatured
-            })
-            .ToListAsync(cancellationToken);
-
-        // Fetch S3 media keys for any assets
-        var assetIds = rawProducts
-            .Where(p => p.MediaInfo?.MediaAssetId != null)
-            .Select(p => p.MediaInfo!.MediaAssetId!.Value)
-            .Distinct()
-            .ToList();
-
-        var assetMap = await _dbContext.MediaAssets
-            .AsNoTracking()
-            .Where(a => assetIds.Contains(a.Id))
-            .ToDictionaryAsync(a => a.Id, a => _urlService.GetThumbnailUrl(a.ObjectKey), cancellationToken);
-
-        // Fetch seller names if any products have sellerId
-        var rawSellerIds = rawProducts.Where(p => p.SellerId.HasValue).Select(p => p.SellerId!.Value).Distinct().ToList();
-        var sellerMap = new Dictionary<Guid, string>();
-        if (rawSellerIds.Count > 0)
-        {
-            sellerMap = await _dbContext.Users
-                .AsNoTracking()
-                .Where(u => rawSellerIds.Contains(u.Id))
-                .ToDictionaryAsync(u => u.Id, u => $"{u.FirstName} {u.LastName}".Trim(), cancellationToken);
-        }
-
-        var products = rawProducts.Select(p =>
-        {
-            string? imageUrl = null;
-            if (p.MediaInfo != null)
-            {
-                if (p.MediaInfo.MediaAssetId.HasValue && assetMap.TryGetValue(p.MediaInfo.MediaAssetId.Value, out var cdnUrl))
-                {
-                    imageUrl = cdnUrl;
-                }
-                else if (!string.IsNullOrWhiteSpace(p.MediaInfo.MediaUrl))
-                {
-                    imageUrl = p.MediaInfo.MediaUrl;
-                }
-            }
-
-            string? sellerName = null;
-            if (p.SellerId.HasValue && sellerMap.TryGetValue(p.SellerId.Value, out var sName))
-            {
-                sellerName = sName;
-            }
-
-            return new AdminProductListItemViewModel
-            {
-                ProductId = p.ProductId,
-                Name = p.Name,
-                Slug = p.Slug,
-                CategoryName = p.CategoryName,
-                SellingPrice = p.SellingPrice,
-                Mrp = p.Mrp,
-                ImageUrl = imageUrl,
-                IsActive = p.IsActive,
-                IsFeatured = p.IsFeatured,
-                IsPromoted = p.IsPromoted,
-                ApprovalStatus = p.ApprovalStatus,
-                SellerId = p.SellerId,
-                SellerName = sellerName,
-                RejectionReason = p.RejectionReason
-            };
+            ProductId = p.ProductId,
+            Name = p.Name,
+            Slug = p.Slug,
+            CategoryName = p.CategoryName,
+            SellingPrice = p.SellingPrice,
+            Mrp = p.Mrp,
+            ImageUrl = p.ImageUrl,
+            IsActive = p.IsActive,
+            IsFeatured = p.IsFeatured,
+            IsPromoted = p.IsPromoted,
+            ApprovalStatus = p.ApprovalStatus,
+            SellerId = p.SellerId,
+            SellerName = p.SellerName,
+            RejectionReason = p.RejectionReason
         }).ToList();
 
-        var model = new AdminProductListViewModel
+        return View(new AdminProductListViewModel
         {
             Products = products,
             SearchTerm = search,
             CategoryId = categoryId,
             StatusFilter = status,
-            TotalCount = totalCount,
-            PendingApprovalCount = pendingApprovalCount
-        };
-
-        return View(model);
+            TotalCount = result.TotalCount,
+            PendingApprovalCount = result.PendingApprovalCount
+        });
     }
 
     [HttpGet("Create")]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        ViewBag.Categories = await _dbContext.Categories
-            .AsNoTracking()
-            .Where(c => c.IsActive)
-            .OrderBy(c => c.DisplayOrder)
-            .ThenBy(c => c.Name)
-            .ToListAsync(cancellationToken);
+        ViewBag.Categories = await _productService.GetCategoriesAsync(activeOnly: true, cancellationToken);
 
-        var model = new AdminProductCreateViewModel
+        return View(new AdminProductCreateViewModel
         {
             Sku = $"DFK-{DateTime.UtcNow:yyMMdd}-{Random.Shared.Next(100, 999)}",
             IsActive = true
-        };
-
-        return View(model);
+        });
     }
 
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(AdminProductCreateViewModel model, CancellationToken cancellationToken)
     {
-        if (await _dbContext.Products.AnyAsync(p => p.Slug == model.Slug.Trim().ToLowerInvariant(), cancellationToken))
+        if (await _productService.ProductSlugExistsAsync(model.Slug, null, cancellationToken))
         {
             ModelState.AddModelError(nameof(model.Slug), "A product with this slug already exists.");
         }
@@ -250,71 +107,24 @@ public sealed class ProductsController : AdminBaseController
             ModelState.AddModelError(nameof(model.SellingPrice), "Selling price cannot exceed MRP.");
         }
 
-        if (await _dbContext.ProductVariants.AnyAsync(v => v.Sku == model.Sku.Trim().ToUpperInvariant(), cancellationToken))
+        if (await _productService.VariantSkuExistsAsync(model.Sku, null, cancellationToken))
         {
             ModelState.AddModelError(nameof(model.Sku), "This SKU is already in use by another product variant.");
         }
 
         if (!ModelState.IsValid)
         {
-            ViewBag.Categories = await _dbContext.Categories
-                .AsNoTracking()
-                .Where(c => c.IsActive)
-                .OrderBy(c => c.DisplayOrder)
-                .ThenBy(c => c.Name)
-                .ToListAsync(cancellationToken);
-
+            ViewBag.Categories = await _productService.GetCategoriesAsync(activeOnly: true, cancellationToken);
             if (model.CategoryId != Guid.Empty)
             {
-                ViewBag.Subcategories = await _dbContext.Subcategories
-                    .AsNoTracking()
-                    .Where(s => s.CategoryId == model.CategoryId && s.IsActive)
-                    .OrderBy(s => s.DisplayOrder)
-                    .ThenBy(s => s.Name)
-                    .ToListAsync(cancellationToken);
+                ViewBag.Subcategories = await _productService.GetSubcategoriesAsync(model.CategoryId, activeOnly: true, cancellationToken);
             }
-
             return View(model);
         }
 
-        var product = new Product(
-            model.CategoryId,
-            model.Name.Trim(),
-            model.Slug.Trim().ToLowerInvariant(),
-            model.ShortDescription.Trim(),
-            model.Description.Trim(),
-            model.DisplayOrder);
-
-        if (model.SubcategoryId.HasValue && model.SubcategoryId.Value != Guid.Empty)
-        {
-            product.SetSubcategory(model.SubcategoryId.Value);
-        }
-
-        if (model.IsFeatured)
-        {
-            product.SetFeatured(true);
-        }
-
-        if (!model.IsActive)
-        {
-            product.Deactivate();
-        }
-
-        _dbContext.Products.Add(product);
-
-        var variant = new ProductVariant(
-            product.Id,
-            "Default",
-            model.Sku.Trim().ToUpperInvariant(),
-            model.Mrp,
-            model.SellingPrice,
-            isDefault: true);
-
-        _dbContext.ProductVariants.Add(variant);
-
         if (model.ImageFile != null && model.ImageFile.Length > 0)
         {
-            var (uploadedAssetId, uploadError) = await UploadProductMediaFileAsync(model.ImageFile, product.Id, product.Name, cancellationToken);
+            var (uploadedAssetId, uploadError) = await UploadProductMediaFileAsync(model.ImageFile, Guid.NewGuid(), model.Name.Trim(), cancellationToken);
             if (uploadedAssetId.HasValue)
             {
                 model.PrimaryMediaAssetId = uploadedAssetId.Value;
@@ -325,86 +135,38 @@ public sealed class ProductsController : AdminBaseController
             }
         }
 
-        if (model.PrimaryMediaAssetId.HasValue && model.PrimaryMediaAssetId.Value != Guid.Empty)
+        var productId = await _productService.CreateProductAsync(new SaveAdminProductCommand
         {
-            var media = new ProductMedia(
-                product.Id,
-                model.PrimaryMediaAssetId.Value,
-                model.Name.Trim(),
-                displayOrder: 0,
-                isPrimary: true);
+            CategoryId = model.CategoryId,
+            SubcategoryId = model.SubcategoryId,
+            Name = model.Name,
+            Slug = model.Slug,
+            ShortDescription = model.ShortDescription,
+            Description = model.Description,
+            DisplayOrder = model.DisplayOrder,
+            IsFeatured = model.IsFeatured,
+            IsActive = model.IsActive,
+            Sku = model.Sku,
+            Mrp = model.Mrp,
+            SellingPrice = model.SellingPrice,
+            PrimaryMediaAssetId = model.PrimaryMediaAssetId
+        }, cancellationToken);
 
-            var asset = await _dbContext.MediaAssets
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == model.PrimaryMediaAssetId.Value, cancellationToken);
-            if (asset != null)
-            {
-                media.SetMediaUrl(_urlService.GetCardUrl(asset.ObjectKey));
-            }
-
-            _dbContext.ProductMedia.Add(media);
-        }
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        TempData["SuccessMessage"] = $"Product '{product.Name}' created successfully! You can now manage its image gallery.";
-        return RedirectToAction(nameof(Media), new { id = product.Id });
+        TempData["SuccessMessage"] = $"Product '{model.Name.Trim()}' created successfully! You can now manage its image gallery.";
+        return RedirectToAction(nameof(Media), new { id = productId });
     }
 
     [HttpGet("Edit/{id:guid}")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
-        var product = await _dbContext.Products
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
+        var product = await _productService.GetProductForEditAsync(id, cancellationToken);
         if (product is null)
         {
             return NotFound();
         }
 
-        var variant = await _dbContext.ProductVariants
-            .AsNoTracking()
-            .Where(v => v.ProductId == id)
-            .OrderByDescending(v => v.IsDefault)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        ViewBag.Categories = await _dbContext.Categories
-            .AsNoTracking()
-            .OrderBy(c => c.DisplayOrder)
-            .ThenBy(c => c.Name)
-            .ToListAsync(cancellationToken);
-
-        ViewBag.Subcategories = await _dbContext.Subcategories
-            .AsNoTracking()
-            .Where(s => s.CategoryId == product.CategoryId)
-            .OrderBy(s => s.DisplayOrder)
-            .ThenBy(s => s.Name)
-            .ToListAsync(cancellationToken);
-
-        var primaryMedia = await _dbContext.ProductMedia
-            .AsNoTracking()
-            .Where(m => m.ProductId == id && m.IsActive)
-            .OrderByDescending(m => m.IsPrimary)
-            .ThenBy(m => m.DisplayOrder)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        string? previewUrl = null;
-        if (primaryMedia?.MediaAssetId != null)
-        {
-            var asset = await _dbContext.MediaAssets
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == primaryMedia.MediaAssetId.Value, cancellationToken);
-
-            if (asset is not null)
-            {
-                previewUrl = _urlService.GetThumbnailUrl(asset.ObjectKey);
-            }
-        }
-        else if (!string.IsNullOrWhiteSpace(primaryMedia?.MediaUrl))
-        {
-            previewUrl = primaryMedia.MediaUrl;
-        }
+        ViewBag.Categories = await _productService.GetCategoriesAsync(activeOnly: false, cancellationToken);
+        ViewBag.Subcategories = await _productService.GetSubcategoriesAsync(product.CategoryId, activeOnly: false, cancellationToken);
 
         var model = new AdminProductEditViewModel
         {
@@ -418,12 +180,12 @@ public sealed class ProductsController : AdminBaseController
             DisplayOrder = product.DisplayOrder,
             IsFeatured = product.IsFeatured,
             IsActive = product.IsActive,
-            VariantId = variant?.Id ?? Guid.Empty,
-            Sku = variant?.Sku ?? string.Empty,
-            Mrp = variant?.Mrp ?? 0,
-            SellingPrice = variant?.SellingPrice ?? 0,
-            PrimaryMediaAssetId = primaryMedia?.MediaAssetId,
-            PrimaryImagePreviewUrl = previewUrl
+            VariantId = product.VariantId,
+            Sku = product.Sku,
+            Mrp = product.Mrp,
+            SellingPrice = product.SellingPrice,
+            PrimaryMediaAssetId = product.PrimaryMediaAssetId,
+            PrimaryImagePreviewUrl = product.PrimaryImagePreviewUrl
         };
 
         return View(model);
@@ -438,15 +200,13 @@ public sealed class ProductsController : AdminBaseController
             return BadRequest();
         }
 
-        var product = await _dbContext.Products
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-        if (product is null)
+        var existing = await _productService.GetProductForEditAsync(id, cancellationToken);
+        if (existing is null)
         {
             return NotFound();
         }
 
-        if (await _dbContext.Products.AnyAsync(p => p.Id != id && p.Slug == model.Slug.Trim().ToLowerInvariant(), cancellationToken))
+        if (await _productService.ProductSlugExistsAsync(model.Slug, id, cancellationToken))
         {
             ModelState.AddModelError(nameof(model.Slug), "Another product with this slug already exists.");
         }
@@ -456,77 +216,21 @@ public sealed class ProductsController : AdminBaseController
             ModelState.AddModelError(nameof(model.SellingPrice), "Selling price cannot exceed MRP.");
         }
 
-        if (await _dbContext.ProductVariants.AnyAsync(v => v.ProductId != id && v.Sku == model.Sku.Trim().ToUpperInvariant(), cancellationToken))
+        if (await _productService.VariantSkuExistsAsync(model.Sku, id, cancellationToken))
         {
             ModelState.AddModelError(nameof(model.Sku), "This SKU is already in use by another product.");
         }
 
         if (!ModelState.IsValid)
         {
-            ViewBag.Categories = await _dbContext.Categories
-                .AsNoTracking()
-                .OrderBy(c => c.DisplayOrder)
-                .ThenBy(c => c.Name)
-                .ToListAsync(cancellationToken);
-
-            ViewBag.Subcategories = await _dbContext.Subcategories
-                .AsNoTracking()
-                .Where(s => s.CategoryId == model.CategoryId)
-                .OrderBy(s => s.DisplayOrder)
-                .ThenBy(s => s.Name)
-                .ToListAsync(cancellationToken);
-
+            ViewBag.Categories = await _productService.GetCategoriesAsync(activeOnly: false, cancellationToken);
+            ViewBag.Subcategories = await _productService.GetSubcategoriesAsync(model.CategoryId, activeOnly: false, cancellationToken);
             return View(model);
         }
 
-        product.Update(
-            model.CategoryId,
-            model.Name.Trim(),
-            model.Slug.Trim().ToLowerInvariant(),
-            model.ShortDescription.Trim(),
-            model.Description.Trim(),
-            model.DisplayOrder);
-
-        if (model.SubcategoryId.HasValue && model.SubcategoryId.Value != Guid.Empty)
-        {
-            product.SetSubcategory(model.SubcategoryId.Value);
-        }
-        else
-        {
-            product.RemoveSubcategory();
-        }
-
-        product.SetFeatured(model.IsFeatured);
-
-        if (model.IsActive && !product.IsActive)
-        {
-            product.Activate();
-        }
-        else if (!model.IsActive && product.IsActive)
-        {
-            product.Deactivate();
-        }
-
-        // Update default variant
-        var variant = await _dbContext.ProductVariants
-            .Where(v => v.ProductId == id)
-            .OrderByDescending(v => v.IsDefault)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (variant is not null)
-        {
-            variant.Update(variant.Name, model.Sku.Trim().ToUpperInvariant(), model.Mrp, model.SellingPrice, variant.IsDefault);
-        }
-        else
-        {
-            var newVariant = new ProductVariant(product.Id, "Default", model.Sku.Trim().ToUpperInvariant(), model.Mrp, model.SellingPrice, isDefault: true);
-            _dbContext.ProductVariants.Add(newVariant);
-        }
-
-        // Handle direct image file upload or picker selection
         if (model.ImageFile != null && model.ImageFile.Length > 0)
         {
-            var (uploadedAssetId, uploadError) = await UploadProductMediaFileAsync(model.ImageFile, product.Id, product.Name, cancellationToken);
+            var (uploadedAssetId, uploadError) = await UploadProductMediaFileAsync(model.ImageFile, id, model.Name.Trim(), cancellationToken);
             if (uploadedAssetId.HasValue)
             {
                 model.PrimaryMediaAssetId = uploadedAssetId.Value;
@@ -537,96 +241,51 @@ public sealed class ProductsController : AdminBaseController
             }
         }
 
-        // Handle primary image update if chosen
-        if (model.PrimaryMediaAssetId.HasValue && model.PrimaryMediaAssetId.Value != Guid.Empty)
+        await _productService.UpdateProductAsync(new SaveAdminProductCommand
         {
-            var existingMedia = await _dbContext.ProductMedia
-                .Where(m => m.ProductId == id && m.MediaAssetId == model.PrimaryMediaAssetId.Value)
-                .FirstOrDefaultAsync(cancellationToken);
+            Id = id,
+            CategoryId = model.CategoryId,
+            SubcategoryId = model.SubcategoryId,
+            Name = model.Name,
+            Slug = model.Slug,
+            ShortDescription = model.ShortDescription,
+            Description = model.Description,
+            DisplayOrder = model.DisplayOrder,
+            IsFeatured = model.IsFeatured,
+            IsActive = model.IsActive,
+            Sku = model.Sku,
+            Mrp = model.Mrp,
+            SellingPrice = model.SellingPrice,
+            PrimaryMediaAssetId = model.PrimaryMediaAssetId
+        }, cancellationToken);
 
-            if (existingMedia is not null)
-            {
-                // Reset others and mark this primary
-                var allMedia = await _dbContext.ProductMedia.Where(m => m.ProductId == id).ToListAsync(cancellationToken);
-                foreach (var m in allMedia)
-                {
-                    m.SetPrimary(m.Id == existingMedia.Id);
-                }
-            }
-            else
-            {
-                // Unset existing primaries
-                var existingPrimaries = await _dbContext.ProductMedia.Where(m => m.ProductId == id && m.IsPrimary).ToListAsync(cancellationToken);
-                foreach (var p in existingPrimaries)
-                {
-                    p.SetPrimary(false);
-                }
-
-                var newMedia = new ProductMedia(product.Id, model.PrimaryMediaAssetId.Value, model.Name.Trim(), displayOrder: 0, isPrimary: true);
-                var asset = await _dbContext.MediaAssets
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(a => a.Id == model.PrimaryMediaAssetId.Value, cancellationToken);
-                if (asset != null)
-                {
-                    newMedia.SetMediaUrl(_urlService.GetCardUrl(asset.ObjectKey));
-                }
-                _dbContext.ProductMedia.Add(newMedia);
-            }
-        }
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        TempData["SuccessMessage"] = $"Product '{product.Name}' updated successfully.";
+        TempData["SuccessMessage"] = $"Product '{model.Name.Trim()}' updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet("Media/{id:guid}")]
     public async Task<IActionResult> Media(Guid id, CancellationToken cancellationToken)
     {
-        var product = await _dbContext.Products
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-        if (product is null)
+        var gallery = await _productService.GetProductMediaAsync(id, cancellationToken);
+        if (gallery is null)
         {
             return NotFound();
         }
 
-        var mediaRecords = await _dbContext.ProductMedia
-            .AsNoTracking()
-            .Where(pm => pm.ProductId == id && pm.IsActive)
-            .OrderBy(pm => pm.DisplayOrder)
-            .ToListAsync(cancellationToken);
-
-        var assetIds = mediaRecords
-            .Where(m => m.MediaAssetId.HasValue)
-            .Select(m => m.MediaAssetId!.Value)
-            .Distinct()
-            .ToList();
-
-        var assetMap = await _dbContext.MediaAssets
-            .AsNoTracking()
-            .Where(a => assetIds.Contains(a.Id))
-            .ToDictionaryAsync(a => a.Id, a => _urlService.GetThumbnailUrl(a.ObjectKey), cancellationToken);
-
-        var items = mediaRecords.Select(m => new ProductMediaItemViewModel
-        {
-            ProductMediaId = m.Id,
-            MediaAssetId = m.MediaAssetId,
-            Url = m.MediaAssetId.HasValue && assetMap.TryGetValue(m.MediaAssetId.Value, out var cdnUrl)
-                ? cdnUrl
-                : m.MediaUrl,
-            AltText = m.AltText,
-            DisplayOrder = m.DisplayOrder,
-            IsPrimary = m.IsPrimary
-        }).ToList();
-
         var viewModel = new ProductMediaManagementViewModel
         {
-            ProductId = product.Id,
-            ProductName = product.Name,
-            ProductSlug = product.Slug,
-            MediaItems = items
+            ProductId = gallery.ProductId,
+            ProductName = gallery.ProductName,
+            ProductSlug = gallery.ProductSlug,
+            MediaItems = gallery.MediaItems.Select(m => new ProductMediaItemViewModel
+            {
+                ProductMediaId = m.ProductMediaId,
+                MediaAssetId = m.MediaAssetId,
+                Url = m.Url,
+                AltText = m.AltText,
+                DisplayOrder = m.DisplayOrder,
+                IsPrimary = m.IsPrimary
+            }).ToList()
         };
 
         return View(viewModel);
@@ -646,14 +305,9 @@ public sealed class ProductsController : AdminBaseController
             CurrentUserId,
             cancellationToken);
 
-        if (success)
-        {
-            TempData["SuccessMessage"] = "Image assigned to product successfully.";
-        }
-        else
-        {
-            TempData["ErrorMessage"] = "Failed to assign image.";
-        }
+        TempData[success ? "SuccessMessage" : "ErrorMessage"] = success
+            ? "Image assigned to product successfully."
+            : "Failed to assign image.";
 
         return RedirectToAction(nameof(Media), new { id = request.ProductId });
     }
@@ -704,33 +358,26 @@ public sealed class ProductsController : AdminBaseController
     {
         if (file != null && file.Length > 0)
         {
-            var product = await _dbContext.Products.FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
-            if (product != null)
+            var (found, productName, nextOrder) = await _productService.GetProductMediaUploadTargetAsync(productId, cancellationToken);
+            if (found && productName != null)
             {
-                var (assetId, errorMessage) = await UploadProductMediaFileAsync(file, productId, product.Name, cancellationToken);
+                var (assetId, errorMessage) = await UploadProductMediaFileAsync(file, productId, productName, cancellationToken);
                 if (assetId.HasValue)
                 {
-                    var maxOrder = await _dbContext.ProductMedia
-                        .Where(m => m.ProductId == productId)
-                        .Select(m => (int?)m.DisplayOrder)
-                        .MaxAsync(cancellationToken) ?? 0;
-
                     await _mediaService.AssignToProductAsync(
                         productId,
                         assetId.Value,
                         isPrimary,
-                        maxOrder + 1,
+                        nextOrder,
                         CurrentUserId,
                         cancellationToken);
 
                     TempData["SuccessMessage"] = "Photo uploaded and attached to product gallery successfully.";
                     return RedirectToAction(nameof(Media), new { id = productId });
                 }
-                else
-                {
-                    TempData["ErrorMessage"] = $"Upload failed: {errorMessage ?? "Could not process image file."}";
-                    return RedirectToAction(nameof(Media), new { id = productId });
-                }
+
+                TempData["ErrorMessage"] = $"Upload failed: {errorMessage ?? "Could not process image file."}";
+                return RedirectToAction(nameof(Media), new { id = productId });
             }
         }
 
@@ -742,24 +389,13 @@ public sealed class ProductsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleStatus(Guid id, CancellationToken cancellationToken)
     {
-        var product = await _dbContext.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-        if (product is null)
+        var (found, name, isActive) = await _productService.ToggleStatusAsync(id, cancellationToken);
+        if (!found)
         {
             return NotFound();
         }
 
-        if (product.IsActive)
-        {
-            product.Deactivate();
-        }
-        else
-        {
-            product.Activate();
-        }
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = $"Product '{product.Name}' is now {(product.IsActive ? "Active" : "Inactive")}.";
-
+        TempData["SuccessMessage"] = $"Product '{name}' is now {(isActive ? "Active" : "Inactive")}.";
         return RedirectToAction("Index");
     }
 
@@ -767,138 +403,47 @@ public sealed class ProductsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleFeatured(Guid id, CancellationToken cancellationToken)
     {
-        var product = await _dbContext.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-        if (product is null)
+        var (found, name, isFeatured) = await _productService.ToggleFeaturedAsync(id, cancellationToken);
+        if (!found)
         {
             return NotFound();
         }
 
-        product.SetFeatured(!product.IsFeatured);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = $"Product '{product.Name}' is {(product.IsFeatured ? "now Featured on Homepage showcase" : "removed from Featured showcase")}.";
-
+        TempData["SuccessMessage"] = $"Product '{name}' is {(isFeatured ? "now Featured on Homepage showcase" : "removed from Featured showcase")}.";
         return RedirectToAction("Index");
     }
 
     [HttpGet("Review/{id:guid}")]
     public async Task<IActionResult> Review(Guid id, CancellationToken cancellationToken)
     {
-        var product = await _dbContext.Products
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-        if (product is null)
+        var review = await _productService.GetProductForReviewAsync(id, cancellationToken);
+        if (review is null)
         {
             return NotFound();
         }
 
-        var categoryName = await _dbContext.Categories
-            .Where(c => c.Id == product.CategoryId)
-            .Select(c => c.Name)
-            .FirstOrDefaultAsync(cancellationToken) ?? "Uncategorized";
-
-        string? subcategoryName = null;
-        if (product.SubcategoryId.HasValue)
-        {
-            subcategoryName = await _dbContext.Subcategories
-                .Where(s => s.Id == product.SubcategoryId.Value)
-                .Select(s => s.Name)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
-
-        string? sellerName = null;
-        string? sellerEmail = null;
-        string? sellerPhone = null;
-
-        if (product.SellerId.HasValue)
-        {
-            var sellerUser = await _userManager.FindByIdAsync(product.SellerId.Value.ToString());
-            if (sellerUser != null)
-            {
-                sellerName = $"{sellerUser.FirstName} {sellerUser.LastName}".Trim();
-                sellerEmail = sellerUser.Email;
-                sellerPhone = sellerUser.PhoneNumber;
-            }
-        }
-
-        var existingVariant = await _dbContext.ProductVariants
-            .AsNoTracking()
-            .Where(v => v.ProductId == id)
-            .OrderByDescending(v => v.IsDefault)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        // Fetch product media
-        var mediaList = await _dbContext.ProductMedia
-            .AsNoTracking()
-            .Where(m => m.ProductId == id && m.IsActive)
-            .OrderBy(m => m.IsPrimary ? 0 : 1)
-            .ThenBy(m => m.DisplayOrder)
-            .ToListAsync(cancellationToken);
-
-        var assetIds = mediaList.Where(m => m.MediaAssetId.HasValue).Select(m => m.MediaAssetId!.Value).Distinct().ToList();
-        var assetMap = await _dbContext.MediaAssets
-            .AsNoTracking()
-            .Where(a => assetIds.Contains(a.Id))
-            .ToDictionaryAsync(a => a.Id, a => _urlService.GetCardUrl(a.ObjectKey), cancellationToken);
-
-        string? primaryImageUrl = null;
-        var additionalImages = new List<string>();
-
-        foreach (var m in mediaList)
-        {
-            string url = "";
-            if (m.MediaAssetId.HasValue && assetMap.TryGetValue(m.MediaAssetId.Value, out var cdnUrl))
-            {
-                url = cdnUrl;
-            }
-            else if (!string.IsNullOrWhiteSpace(m.MediaUrl))
-            {
-                url = m.MediaUrl;
-            }
-
-            if (!string.IsNullOrEmpty(url))
-            {
-                if (m.IsPrimary && primaryImageUrl == null)
-                {
-                    primaryImageUrl = url;
-                }
-                else
-                {
-                    additionalImages.Add(url);
-                }
-            }
-        }
-
-        if (primaryImageUrl == null && additionalImages.Count > 0)
-        {
-            primaryImageUrl = additionalImages[0];
-            additionalImages.RemoveAt(0);
-        }
-
-        var suggestedSku = existingVariant?.Sku ?? $"DFK-{DateTime.UtcNow:yyMMdd}-{Random.Shared.Next(1000, 9999)}";
-
         var model = new AdminReviewProductViewModel
         {
-            ProductId = product.Id,
-            Name = product.Name,
-            Slug = product.Slug,
-            CategoryName = categoryName,
-            SubcategoryName = subcategoryName,
-            ShortDescription = product.ShortDescription,
-            Description = product.Description,
-            SellerId = product.SellerId,
-            SellerName = sellerName,
-            SellerEmail = sellerEmail,
-            SellerPhone = sellerPhone,
-            ApprovalStatus = product.ApprovalStatus,
-            RejectionReason = product.RejectionReason,
-            ImageUrl = primaryImageUrl,
-            AdditionalImages = additionalImages,
-            CreatedAtUtc = product.CreatedAtUtc,
-            Mrp = existingVariant?.Mrp ?? 0,
-            SellingPrice = existingVariant?.SellingPrice ?? 0,
-            Sku = suggestedSku,
-            IsFeatured = product.IsFeatured
+            ProductId = review.ProductId,
+            Name = review.Name,
+            Slug = review.Slug,
+            CategoryName = review.CategoryName,
+            SubcategoryName = review.SubcategoryName,
+            ShortDescription = review.ShortDescription,
+            Description = review.Description,
+            SellerId = review.SellerId,
+            SellerName = review.SellerName,
+            SellerEmail = review.SellerEmail,
+            SellerPhone = review.SellerPhone,
+            ApprovalStatus = review.ApprovalStatus,
+            RejectionReason = review.RejectionReason,
+            ImageUrl = review.ImageUrl,
+            AdditionalImages = review.AdditionalImages,
+            CreatedAtUtc = review.CreatedAtUtc,
+            Mrp = review.Mrp,
+            SellingPrice = review.SellingPrice,
+            Sku = review.Sku,
+            IsFeatured = review.IsFeatured
         };
 
         return View(model);
@@ -923,61 +468,27 @@ public sealed class ProductsController : AdminBaseController
             ModelState.AddModelError(nameof(model.SellingPrice), "Selling price cannot exceed MRP.");
         }
 
-        var product = await _dbContext.Products
-            .FirstOrDefaultAsync(p => p.Id == model.ProductId, cancellationToken);
-
-        if (product is null)
-        {
-            return NotFound();
-        }
-
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Please check the price inputs: MRP and Selling Price must be positive, and Selling Price cannot exceed MRP.";
             return RedirectToAction(nameof(Review), new { id = model.ProductId });
         }
 
-        var sku = !string.IsNullOrWhiteSpace(model.Sku)
-            ? model.Sku.Trim().ToUpperInvariant()
-            : $"DFK-{DateTime.UtcNow:yyMMdd}-{Random.Shared.Next(1000, 9999)}";
+        var (found, name) = await _productService.ApprovePriceAsync(
+            model.ProductId,
+            model.Mrp,
+            model.SellingPrice,
+            model.Sku,
+            model.IsFeatured,
+            CurrentUserId,
+            cancellationToken);
 
-        // Check if SKU already exists for another variant
-        var existingVariant = await _dbContext.ProductVariants
-            .FirstOrDefaultAsync(v => v.ProductId == product.Id, cancellationToken);
-
-        if (existingVariant != null)
+        if (!found)
         {
-            existingVariant.Update(
-                existingVariant.Name,
-                sku,
-                model.Mrp,
-                model.SellingPrice,
-                existingVariant.IsDefault);
-            existingVariant.Activate();
-        }
-        else
-        {
-            existingVariant = new ProductVariant(
-                product.Id,
-                "Default",
-                sku,
-                model.Mrp,
-                model.SellingPrice,
-                isDefault: true);
-            _dbContext.ProductVariants.Add(existingVariant);
+            return NotFound();
         }
 
-        if (model.IsFeatured)
-        {
-            product.SetFeatured(true);
-        }
-
-        // Approve and activate product (GO LIVE!)
-        product.Approve(CurrentUserId, DateTimeOffset.UtcNow);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        TempData["SuccessMessage"] = $"Product '{product.Name}' has been approved with price ₹{model.SellingPrice:N0} (MRP: ₹{model.Mrp:N0}) and is now LIVE on Dreamflykit!";
+        TempData["SuccessMessage"] = $"Product '{name}' has been approved with price ₹{model.SellingPrice:N0} (MRP: ₹{model.Mrp:N0}) and is now LIVE on Dreamflykit!";
         return RedirectToAction(nameof(Index), new { status = "PendingApproval" });
     }
 
@@ -991,18 +502,13 @@ public sealed class ProductsController : AdminBaseController
             return RedirectToAction(nameof(Review), new { id = productId });
         }
 
-        var product = await _dbContext.Products
-            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
-
-        if (product is null)
+        var (found, name) = await _productService.RejectProductAsync(productId, reason, cancellationToken);
+        if (!found)
         {
             return NotFound();
         }
 
-        product.Reject(reason);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        TempData["WarningMessage"] = $"Product '{product.Name}' was rejected. The seller has been notified with the feedback reason.";
+        TempData["WarningMessage"] = $"Product '{name}' was rejected. The seller has been notified with the feedback reason.";
         return RedirectToAction(nameof(Index));
     }
 }

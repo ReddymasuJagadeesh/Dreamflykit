@@ -581,6 +581,79 @@ public sealed class MediaService : IMediaService
         return true;
     }
 
+    public async Task<IReadOnlyList<MediaUsageDto>> GetUsagesAsync(
+        Guid mediaAssetId,
+        CancellationToken cancellationToken = default)
+    {
+        var usages = new List<MediaUsageDto>();
+
+        var productReferences = await _db.ProductMedia
+            .AsNoTracking()
+            .Where(pm => pm.MediaAssetId == mediaAssetId)
+            .Join(_db.Products, pm => pm.ProductId, p => p.Id, (pm, p) => new { p.Id, p.Name })
+            .ToListAsync(cancellationToken);
+
+        foreach (var p in productReferences)
+        {
+            usages.Add(new MediaUsageDto
+            {
+                ResourceType = "Product",
+                ResourceTitle = p.Name,
+                ResourceUrl = $"/Admin/Products/Edit/{p.Id}"
+            });
+        }
+
+        var catReferences = await _db.Categories
+            .AsNoTracking()
+            .Where(c => c.ImageMediaAssetId == mediaAssetId)
+            .Select(c => new { c.Id, c.Name })
+            .ToListAsync(cancellationToken);
+
+        foreach (var c in catReferences)
+        {
+            usages.Add(new MediaUsageDto
+            {
+                ResourceType = "Category",
+                ResourceTitle = c.Name,
+                ResourceUrl = $"/Admin/Categories/Edit/{c.Id}"
+            });
+        }
+
+        var bannerReferences = await _db.Banners
+            .AsNoTracking()
+            .Where(b => b.MediaAssetId == mediaAssetId)
+            .Select(b => new { b.Id, b.Title })
+            .ToListAsync(cancellationToken);
+
+        foreach (var b in bannerReferences)
+        {
+            usages.Add(new MediaUsageDto
+            {
+                ResourceType = "Banner",
+                ResourceTitle = b.Title,
+                ResourceUrl = $"/Admin/Banners/Edit/{b.Id}"
+            });
+        }
+
+        var sectionReferences = await _db.HomepageSections
+            .AsNoTracking()
+            .Where(hs => hs.MediaAssetId == mediaAssetId)
+            .Select(hs => new { hs.Id, hs.Title })
+            .ToListAsync(cancellationToken);
+
+        foreach (var s in sectionReferences)
+        {
+            usages.Add(new MediaUsageDto
+            {
+                ResourceType = "Homepage Section",
+                ResourceTitle = s.Title,
+                ResourceUrl = $"/Admin/HomepageSections/Edit/{s.Id}"
+            });
+        }
+
+        return usages;
+    }
+
     // ---------------------------------------------------------------
     // MAPPING
     // ---------------------------------------------------------------

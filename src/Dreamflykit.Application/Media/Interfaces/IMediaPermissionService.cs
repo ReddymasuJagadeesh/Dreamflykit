@@ -43,6 +43,9 @@ public interface IMediaPermissionService
     /// </summary>
     Task<IReadOnlyList<AdminPermissionSummary>> GetAllAdminPermissionsAsync(
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserMediaPermissionMatrixEntry>> GetPermissionMatrixAsync(
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class MediaPermissionEntry
@@ -66,4 +69,12 @@ public sealed class AdminPermissionSummary
 
     public IReadOnlyList<MediaPermissionEntry> Permissions { get; init; }
         = Array.Empty<MediaPermissionEntry>();
+}
+
+public sealed class UserMediaPermissionMatrixEntry
+{
+    public Guid UserId { get; init; }
+    public string Email { get; init; } = "Unknown";
+    public string Role { get; init; } = "Staff";
+    public Dictionary<string, bool> GrantedPermissions { get; init; } = new();
 }

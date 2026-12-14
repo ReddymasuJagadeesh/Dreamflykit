@@ -1,15 +1,15 @@
-using Dreamflykit.Infrastructure.Persistence;
+using Dreamflykit.Application.Health;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Dreamflykit.Web.Health;
 
 public sealed class DatabaseHealthCheck : IHealthCheck
 {
-    private readonly DreamflykitDbContext _dbContext;
+    private readonly IDatabaseHealthProbe _probe;
 
-    public DatabaseHealthCheck(DreamflykitDbContext dbContext)
+    public DatabaseHealthCheck(IDatabaseHealthProbe probe)
     {
-        _dbContext = dbContext;
+        _probe = probe;
     }
 
     public async Task<HealthCheckResult> CheckHealthAsync(
@@ -18,7 +18,7 @@ public sealed class DatabaseHealthCheck : IHealthCheck
     {
         try
         {
-            var canConnect = await _dbContext.Database.CanConnectAsync(cancellationToken);
+            var canConnect = await _probe.CanConnectAsync(cancellationToken);
             return canConnect
                 ? HealthCheckResult.Healthy("Database connection successful.")
                 : HealthCheckResult.Unhealthy("Cannot connect to PostgreSQL database.");

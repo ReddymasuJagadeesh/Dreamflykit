@@ -1,26 +1,19 @@
-using Dreamflykit.Infrastructure.Identity;
+using Dreamflykit.Application.Identity.Interfaces;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
-[Area("Admin")]
 [Authorize(Roles = "SuperAdmin")]
 [Route("Admin/[controller]")]
-public sealed class UsersController : Controller
+public sealed class UsersController : AdminBaseController
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+    private readonly IAdminUserService _adminUserService;
 
-    public UsersController(
-        UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole<Guid>> roleManager)
+    public UsersController(IAdminUserService adminUserService)
     {
-        _userManager = userManager;
-        _roleManager = roleManager;
+        _adminUserService = adminUserService;
     }
 
     [HttpGet("")]
@@ -28,43 +21,18 @@ public sealed class UsersController : Controller
         [FromQuery] string? search,
         CancellationToken cancellationToken)
     {
-        var query = _userManager.Users.AsNoTracking().AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
+        var users = await _adminUserService.GetUsersAsync(search, cancellationToken);
+        var list = users.Select(u => new AdminUserListItemViewModel
         {
-            var term = search.Trim().ToLowerInvariant();
-            query = query.Where(u =>
-                (u.Email != null && u.Email.ToLower().Contains(term)) ||
-                u.FirstName.ToLower().Contains(term) ||
-                u.LastName.ToLower().Contains(term) ||
-                (u.PhoneNumber != null && u.PhoneNumber.Contains(term)));
-        }
-
-        var usersRaw = await query
-            .OrderBy(u => u.FirstName)
-            .Take(100)
-            .ToListAsync(cancellationToken);
-
-        var list = new List<AdminUserListItemViewModel>();
-
-        foreach (var u in usersRaw)
-        {
-            var roles = await _userManager.GetRolesAsync(u);
-            var isLocked = await _userManager.IsLockedOutAsync(u);
-            var lockoutEnd = u.LockoutEnd?.UtcDateTime;
-
-            list.Add(new AdminUserListItemViewModel
-            {
-                UserId = u.Id,
-                Email = u.Email ?? "N/A",
-                FullName = $"{u.FirstName} {u.LastName}".Trim(),
-                PhoneNumber = u.PhoneNumber ?? "N/A",
-                Roles = roles.ToList(),
-                IsLockedOut = isLocked,
-                IsActive = u.IsActive,
-                LockoutEnd = lockoutEnd
-            });
-        }
+            UserId = u.UserId,
+            Email = u.Email,
+            FullName = u.FullName,
+            PhoneNumber = u.PhoneNumber,
+            Roles = u.Roles.ToList(),
+            IsLockedOut = u.IsLockedOut,
+            IsActive = u.IsActive,
+            LockoutEnd = u.LockoutEnd
+        }).ToList();
 
         return View(list);
     }
@@ -74,41 +42,22 @@ public sealed class UsersController : Controller
     public async Task<IActionResult> AssignRole(
         [FromForm] Guid userId,
         [FromForm] string roleName,
-        [FromForm] bool assign)
+        [FromForm] bool assign,
+        CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
+        var result = await _adminUserService.AssignRoleAsync(userId, roleName, assign, cancellationToken);
+        if (!result.Found)
         {
             return NotFound();
         }
 
-        if (user.Email == "superadmin@dreamflykit.com" && roleName == "SuperAdmin" && !assign)
+        if (!result.Succeeded && !string.IsNullOrWhiteSpace(result.Message))
         {
-            TempData["ErrorMessage"] = "Cannot revoke SuperAdmin role from root super administrator account.";
-            return RedirectToAction("Index");
+            TempData["ErrorMessage"] = result.Message;
         }
-
-        if (!await _roleManager.RoleExistsAsync(roleName))
+        else if (result.Succeeded && !string.IsNullOrWhiteSpace(result.Message))
         {
-            TempData["ErrorMessage"] = $"Role '{roleName}' does not exist.";
-            return RedirectToAction("Index");
-        }
-
-        if (assign)
-        {
-            if (!await _userManager.IsInRoleAsync(user, roleName))
-            {
-                await _userManager.AddToRoleAsync(user, roleName);
-                TempData["SuccessMessage"] = $"Role '{roleName}' assigned to {user.Email}.";
-            }
-        }
-        else
-        {
-            if (await _userManager.IsInRoleAsync(user, roleName))
-            {
-                await _userManager.RemoveFromRoleAsync(user, roleName);
-                TempData["SuccessMessage"] = $"Role '{roleName}' removed from {user.Email}.";
-            }
+            TempData["SuccessMessage"] = result.Message;
         }
 
         return RedirectToAction("Index");
@@ -116,30 +65,21 @@ public sealed class UsersController : Controller
 
     [HttpPost("ToggleLock")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleLock([FromForm] Guid userId)
+    public async Task<IActionResult> ToggleLock([FromForm] Guid userId, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
+        var result = await _adminUserService.ToggleLockAsync(userId, cancellationToken);
+        if (!result.Found)
         {
             return NotFound();
         }
 
-        if (user.Email == "superadmin@dreamflykit.com")
+        if (!result.Succeeded && !string.IsNullOrWhiteSpace(result.Message))
         {
-            TempData["ErrorMessage"] = "Root super administrator account cannot be locked.";
-            return RedirectToAction("Index");
+            TempData["ErrorMessage"] = result.Message;
         }
-
-        var isLocked = await _userManager.IsLockedOutAsync(user);
-        if (isLocked)
+        else if (result.Succeeded && !string.IsNullOrWhiteSpace(result.Message))
         {
-            await _userManager.SetLockoutEndDateAsync(user, null);
-            TempData["SuccessMessage"] = $"Account {user.Email} unlocked.";
-        }
-        else
-        {
-            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
-            TempData["SuccessMessage"] = $"Account {user.Email} locked.";
+            TempData["SuccessMessage"] = result.Message;
         }
 
         return RedirectToAction("Index");

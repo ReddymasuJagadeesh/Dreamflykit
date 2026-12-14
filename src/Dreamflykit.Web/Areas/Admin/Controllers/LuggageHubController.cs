@@ -17,7 +17,7 @@ public sealed class LuggageHubController : AdminBaseController
     private readonly ILuggageHubService _luggageHubService;
     private readonly IMediaService _mediaService;
     private readonly IMediaUrlService _urlService;
-    private readonly IWebHostEnvironment _env;
+    private readonly IHubMediaUploadService _uploadService;
     private readonly ILogger<LuggageHubController> _logger;
 
     private static readonly string[] AllowedImageExtensions = { ".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif" };
@@ -27,13 +27,13 @@ public sealed class LuggageHubController : AdminBaseController
         ILuggageHubService luggageHubService,
         IMediaService mediaService,
         IMediaUrlService urlService,
-        IWebHostEnvironment env,
+        IHubMediaUploadService uploadService,
         ILogger<LuggageHubController> logger)
     {
         _luggageHubService = luggageHubService;
         _mediaService = mediaService;
         _urlService = urlService;
-        _env = env;
+        _uploadService = uploadService;
         _logger = logger;
     }
 
@@ -158,24 +158,7 @@ public sealed class LuggageHubController : AdminBaseController
             }
 
             // Fallback to local storage in wwwroot/images/luggage-hub
-            var rootPath = !string.IsNullOrWhiteSpace(_env.WebRootPath)
-                ? _env.WebRootPath
-                : Path.Combine(AppContext.BaseDirectory, "wwwroot");
-
-            var uploadsDir = Path.Combine(rootPath, "images", "luggage-hub");
-            if (!Directory.Exists(uploadsDir))
-            {
-                Directory.CreateDirectory(uploadsDir);
-            }
-
-            var safeFileName = $"luggage_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}{ext.ToLowerInvariant()}";
-            var fullPath = Path.Combine(uploadsDir, safeFileName);
-
-            await using var outStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write);
-            stream.Position = 0;
-            await stream.CopyToAsync(outStream, cancellationToken);
-
-            var relativeUrl = $"/images/luggage-hub/{safeFileName}";
+            var relativeUrl = await _uploadService.SaveLocalAssetAsync(["images", "luggage-hub"], "luggage_", ext.ToLowerInvariant(), stream, cancellationToken);
             return Json(new
             {
                 success = true,

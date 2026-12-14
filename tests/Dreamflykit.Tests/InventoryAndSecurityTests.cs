@@ -4,10 +4,11 @@ using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Domain.Common;
 using Dreamflykit.Domain.Inventory;
 using Dreamflykit.Domain.Orders;
+using Dreamflykit.Infrastructure.Media;
 using Dreamflykit.Web.Controllers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace Dreamflykit.Tests;
@@ -66,9 +67,12 @@ public class InventoryAndSecurityTests
         var storageMock = new Mock<IMediaStorageService>();
         var envMock = new Mock<IWebHostEnvironment>();
         envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
-        var loggerMock = new Mock<ILogger<MediaDeliveryController>>();
+        var deliveryService = new MediaDeliveryService(
+            storageMock.Object,
+            envMock.Object,
+            NullLogger<MediaDeliveryService>.Instance);
 
-        var controller = new MediaDeliveryController(storageMock.Object, envMock.Object, loggerMock.Object);
+        var controller = new MediaDeliveryController(deliveryService);
 
         // Act
         var result = await controller.GetMedia(maliciousPath, CancellationToken.None);

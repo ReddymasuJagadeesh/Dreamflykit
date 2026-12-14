@@ -158,4 +158,43 @@ public sealed class MediaPermissionService : IMediaPermissionService
             })
             .ToList();
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UserMediaPermissionMatrixEntry>> GetPermissionMatrixAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var users = await _userManager.Users
+            .AsNoTracking()
+            .OrderBy(u => u.FirstName)
+            .ToListAsync(cancellationToken);
+
+        var permissions = await _db.MediaPermissions
+            .AsNoTracking()
+            .Where(p => p.IsGranted)
+            .ToListAsync(cancellationToken);
+
+        var summaries = new List<UserMediaPermissionMatrixEntry>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            var isSuperAdmin = roles.Contains("SuperAdmin");
+            var roleName = isSuperAdmin ? "SuperAdmin" : (roles.FirstOrDefault() ?? "Staff");
+
+            var userPerms = permissions
+                .Where(p => p.UserId == user.Id)
+                .ToDictionary(
+                    p => $"{p.MediaType}_{p.PermissionType}",
+                    p => p.IsGranted);
+
+            summaries.Add(new UserMediaPermissionMatrixEntry
+            {
+                UserId = user.Id,
+                Email = user.Email ?? "Unknown",
+                Role = roleName,
+                GrantedPermissions = userPerms
+            });
+        }
+
+        return summaries;
+    }
 }

@@ -1,9 +1,7 @@
-using System.Security.Claims;
 using Dreamflykit.Application.Catalog.Interfaces;
-using Dreamflykit.Application.Catalog.Models;
-using Dreamflykit.Infrastructure.Identity;
+using Dreamflykit.Application.Identity.Interfaces;
+using Dreamflykit.Contracts.Catalog;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dreamflykit.Web.Controllers;
@@ -13,18 +11,18 @@ public sealed class ReviewsController : Controller
 {
     private readonly IProductReviewService _productReviewService;
     private readonly IProductService _productService;
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUserProfileLookupService _userProfileLookup;
     private readonly ILogger<ReviewsController> _logger;
 
     public ReviewsController(
         IProductReviewService productReviewService,
         IProductService productService,
-        UserManager<ApplicationUser> userManager,
+        IUserProfileLookupService userProfileLookup,
         ILogger<ReviewsController> logger)
     {
         _productReviewService = productReviewService;
         _productService = productService;
-        _userManager = userManager;
+        _userProfileLookup = userProfileLookup;
         _logger = logger;
     }
 
@@ -54,21 +52,21 @@ public sealed class ReviewsController : Controller
             return RedirectToProduct(returnUrl, productId);
         }
 
-        var user = await _userManager.GetUserAsync(User);
+        var user = await _userProfileLookup.GetByPrincipalAsync(User, cancellationToken);
         if (user == null)
         {
             return Challenge();
         }
 
-        var customerName = !string.IsNullOrWhiteSpace(user.FirstName)
-            ? $"{user.FirstName} {user.LastName}".Trim()
-            : user.UserName ?? "Verified Customer";
+        var customerName = !string.IsNullOrWhiteSpace(user.FullName)
+            ? user.FullName
+            : (!string.IsNullOrWhiteSpace(user.UserName) ? user.UserName : "Verified Customer");
 
         try
         {
             await _productReviewService.SubmitReviewAsync(
                 productId: productId,
-                userId: user.Id,
+                userId: user.UserId,
                 customerName: customerName,
                 rating: request.Rating,
                 title: request.Title,
@@ -79,7 +77,7 @@ public sealed class ReviewsController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to save product review for product {ProductId} by user {UserId}", productId, user.Id);
+            _logger.LogError(ex, "Failed to save product review for product {ProductId} by user {UserId}", productId, user.UserId);
             TempData["ErrorMessage"] = "An error occurred while posting your review. Please try again.";
         }
 

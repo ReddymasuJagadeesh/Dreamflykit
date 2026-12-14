@@ -1,5 +1,6 @@
 using Dreamflykit.Application.CategoryShowcase.Interfaces;
 using Dreamflykit.Application.CategoryShowcase.Models;
+using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Infrastructure.CategoryShowcase;
 using Dreamflykit.Web.Areas.Admin.Controllers;
 using Microsoft.AspNetCore.Hosting;
@@ -143,10 +144,10 @@ public class CategoryThreeSectionSliderTests
         serviceMock.Setup(s => s.GetAllSlidersAsync(It.IsAny<CancellationToken>()))
                    .ReturnsAsync(defaultHub);
 
-        var envMock = new Mock<IWebHostEnvironment>();
+        var uploadMock = new Mock<IHubMediaUploadService>();
         var loggerMock = new Mock<ILogger<CategorySlidersController>>();
 
-        var controller = new CategorySlidersController(serviceMock.Object, envMock.Object, loggerMock.Object);
+        var controller = new CategorySlidersController(serviceMock.Object, uploadMock.Object, loggerMock.Object);
 
         // Act
         var result = await controller.Index("electronics");
@@ -166,10 +167,10 @@ public class CategoryThreeSectionSliderTests
         serviceMock.Setup(s => s.UpdateCategorySliderAsync(It.IsAny<CategoryThreeSectionConfigDto>(), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(true);
 
-        var envMock = new Mock<IWebHostEnvironment>();
+        var uploadMock = new Mock<IHubMediaUploadService>();
         var loggerMock = new Mock<ILogger<CategorySlidersController>>();
 
-        var controller = new CategorySlidersController(serviceMock.Object, envMock.Object, loggerMock.Object);
+        var controller = new CategorySlidersController(serviceMock.Object, uploadMock.Object, loggerMock.Object);
 
         var payload = new CategoryThreeSectionConfigDto
         {

@@ -1,166 +1,79 @@
+using Dreamflykit.Application.Content.Interfaces;
+using Dreamflykit.Application.Content.Models;
 using Dreamflykit.Application.Media.Interfaces;
 using Dreamflykit.Application.Media.Models;
 using Dreamflykit.Domain.Media;
-using Dreamflykit.Infrastructure.Persistence;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
 [Route("Admin/[controller]")]
 public sealed class BannersController : AdminBaseController
 {
-    private readonly DreamflykitDbContext _db;
-    private readonly IMediaUrlService _urlService;
+    private readonly IBannerAdminService _bannerService;
+    private readonly IHeroSliderSettingsService _sliderSettingsService;
     private readonly IMediaService _mediaService;
-    private readonly IWebHostEnvironment _env;
 
     public BannersController(
-        DreamflykitDbContext db,
-        IMediaUrlService urlService,
-        IMediaService mediaService,
-        IWebHostEnvironment env)
+        IBannerAdminService bannerService,
+        IHeroSliderSettingsService sliderSettingsService,
+        IMediaService mediaService)
     {
-        _db = db;
-        _urlService = urlService;
+        _bannerService = bannerService;
+        _sliderSettingsService = sliderSettingsService;
         _mediaService = mediaService;
-        _env = env;
     }
 
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var banners = await _db.Banners
-            .AsNoTracking()
-            .OrderBy(b => b.DisplayOrder)
-            .ToListAsync(cancellationToken);
+        var (banners, activeLiveCount, settings) = await _bannerService.GetAllAsync(cancellationToken);
 
-        var mediaIds = banners.Where(b => b.MediaAssetId.HasValue)
-            .Select(b => b.MediaAssetId!.Value)
-            .Distinct()
-            .ToList();
-
-        var mediaMap = await _db.MediaAssets
-            .AsNoTracking()
-            .Where(m => mediaIds.Contains(m.Id))
-            .ToDictionaryAsync(m => m.Id, m => _urlService.GetUrl(m.ObjectKey), cancellationToken);
-
-        var now = DateTime.UtcNow;
-        int liveHeroCounter = 0;
-
-        var dtoList = banners.Select(b =>
+        var dtoList = banners.Select(b => new BannerItemDto
         {
-            var isEligible = b.IsActive && b.IsPublished &&
-                             (!b.StartDateUtc.HasValue || b.StartDateUtc.Value <= now) &&
-                             (!b.EndDateUtc.HasValue || b.EndDateUtc.Value >= now) &&
-                             b.MediaAssetId.HasValue;
-
-            bool isLiveInHero = false;
-            if (isEligible && liveHeroCounter < 12)
-            {
-                isLiveInHero = true;
-                liveHeroCounter++;
-            }
-
-            return new BannerItemDto
-            {
-                Id = b.Id,
-                MediaAssetId = b.MediaAssetId ?? Guid.Empty,
-                ImageUrl = b.MediaAssetId.HasValue && mediaMap.TryGetValue(b.MediaAssetId.Value, out var url) ? url : string.Empty,
-                Title = b.Title,
-                Subtitle = b.Subtitle,
-                CtaText = b.CtaText,
-                CtaUrl = b.CtaUrl,
-                DisplayOrder = b.DisplayOrder,
-                IsActive = b.IsActive,
-                IsPublished = b.IsPublished,
-                StartDateUtc = b.StartDateUtc,
-                EndDateUtc = b.EndDateUtc,
-                IsLiveInHero = isLiveInHero
-            };
+            Id = b.Id,
+            MediaAssetId = b.MediaAssetId ?? Guid.Empty,
+            ImageUrl = b.ImageUrl ?? string.Empty,
+            Title = b.Title,
+            Subtitle = b.Subtitle,
+            CtaText = b.CtaText,
+            CtaUrl = b.CtaUrl,
+            DisplayOrder = b.DisplayOrder,
+            IsActive = b.IsActive,
+            IsPublished = b.IsPublished,
+            StartDateUtc = b.StartDateUtc,
+            EndDateUtc = b.EndDateUtc,
+            IsLiveInHero = b.IsLiveInHero
         }).ToList();
-
-        var (duration, autoPlay) = GetSliderSettings();
 
         return View(new BannerListViewModel
         {
             Banners = dtoList,
             MaxLiveSlides = 12,
-            ActiveLiveCount = liveHeroCounter,
-            SlideDurationSeconds = duration,
-            AutoPlay = autoPlay
+            ActiveLiveCount = activeLiveCount,
+            SlideDurationSeconds = settings.SlideDurationSeconds,
+            AutoPlay = settings.AutoPlay
         });
     }
 
     [HttpPost("UpdateTimeframe")]
     [ValidateAntiForgeryToken]
-    public IActionResult UpdateTimeframe([FromForm] int slideDurationSeconds, [FromForm] bool autoPlay)
+    public async Task<IActionResult> UpdateTimeframe([FromForm] int slideDurationSeconds, [FromForm] bool autoPlay, CancellationToken cancellationToken)
     {
         var clamped = Math.Clamp(slideDurationSeconds, 2, 30);
-        SaveSliderSettings(clamped, autoPlay);
+        await _sliderSettingsService.SaveSettingsAsync(clamped, autoPlay, cancellationToken);
         TempData["SuccessMessage"] = $"Homepage hero slide timeframe set to {clamped} seconds (Auto-play: {(autoPlay ? "Enabled" : "Disabled")}).";
         return RedirectToAction(nameof(Index));
-    }
-
-    private string GetSettingsFilePath()
-    {
-        return Path.Combine(_env.WebRootPath, "data", "hero_slider_settings.json");
-    }
-
-    private (int Duration, bool AutoPlay) GetSliderSettings()
-    {
-        try
-        {
-            var path = GetSettingsFilePath();
-            if (System.IO.File.Exists(path))
-            {
-                var json = System.IO.File.ReadAllText(path);
-                using var doc = System.Text.Json.JsonDocument.Parse(json);
-                var duration = doc.RootElement.TryGetProperty("SlideDurationSeconds", out var dProp) ? dProp.GetInt32() : 5;
-                var autoPlay = doc.RootElement.TryGetProperty("AutoPlay", out var aProp) ? aProp.GetBoolean() : true;
-                return (Math.Clamp(duration, 2, 30), autoPlay);
-            }
-        }
-        catch
-        {
-            // fallback
-        }
-        return (5, true);
-    }
-
-    private void SaveSliderSettings(int duration, bool autoPlay)
-    {
-        try
-        {
-            var path = GetSettingsFilePath();
-            var dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-            var data = new
-            {
-                SlideDurationSeconds = Math.Clamp(duration, 2, 30),
-                AutoPlay = autoPlay,
-                UpdatedAtUtc = DateTime.UtcNow
-            };
-            var json = System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            System.IO.File.WriteAllText(path, json);
-        }
-        catch
-        {
-            // ignore
-        }
     }
 
     [HttpGet("Create")]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        var maxOrder = await _db.Banners.MaxAsync(b => (int?)b.DisplayOrder, cancellationToken) ?? 0;
+        var nextOrder = await _bannerService.GetNextDisplayOrderAsync(cancellationToken);
         return View(new BannerEditViewModel
         {
-            DisplayOrder = maxOrder + 1,
+            DisplayOrder = nextOrder,
             IsActive = true,
             IsPublished = true,
             CtaText = "Shop Now",
@@ -174,7 +87,6 @@ public sealed class BannersController : AdminBaseController
         [FromForm] BannerEditViewModel model,
         CancellationToken cancellationToken)
     {
-        // 1. Direct Image File Upload if provided
         if (model.ImageFile is { Length: > 0 })
         {
             await using var stream = model.ImageFile.OpenReadStream();
@@ -209,35 +121,20 @@ public sealed class BannersController : AdminBaseController
             return View(model);
         }
 
-        var banner = new Banner(
-            model.Title,
-            model.MediaAssetId == Guid.Empty ? null : model.MediaAssetId,
-            model.DisplayOrder,
-            CurrentUserId);
-
-        banner.Update(
-            model.Title,
-            model.Subtitle,
-            model.CtaText,
-            model.CtaUrl,
-            model.DisplayOrder,
-            model.StartDateUtc,
-            model.EndDateUtc,
-            model.MediaAssetId == Guid.Empty ? null : model.MediaAssetId,
-            CurrentUserId);
-
-        if (model.IsPublished)
+        await _bannerService.CreateAsync(new SaveBannerCommand
         {
-            banner.Publish(CurrentUserId);
-        }
-
-        if (!model.IsActive)
-        {
-            banner.Deactivate();
-        }
-
-        _db.Banners.Add(banner);
-        await _db.SaveChangesAsync(cancellationToken);
+            MediaAssetId = model.MediaAssetId,
+            Title = model.Title,
+            Subtitle = model.Subtitle,
+            CtaText = model.CtaText,
+            CtaUrl = model.CtaUrl,
+            DisplayOrder = model.DisplayOrder,
+            IsActive = model.IsActive,
+            IsPublished = model.IsPublished,
+            StartDateUtc = model.StartDateUtc,
+            EndDateUtc = model.EndDateUtc,
+            ActorUserId = CurrentUserId
+        }, cancellationToken);
 
         TempData["SuccessMessage"] = "Homepage slide created successfully.";
         return RedirectToAction(nameof(Index));
@@ -246,32 +143,17 @@ public sealed class BannersController : AdminBaseController
     [HttpGet("Edit/{id:guid}")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
-        var banner = await _db.Banners
-            .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-
+        var banner = await _bannerService.GetByIdAsync(id, cancellationToken);
         if (banner is null)
         {
             return NotFound();
-        }
-
-        string? currentImageUrl = null;
-        if (banner.MediaAssetId.HasValue)
-        {
-            var media = await _db.MediaAssets
-                .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == banner.MediaAssetId.Value, cancellationToken);
-
-            if (media is not null)
-            {
-                currentImageUrl = _urlService.GetUrl(media.ObjectKey);
-            }
         }
 
         var model = new BannerEditViewModel
         {
             Id = banner.Id,
             MediaAssetId = banner.MediaAssetId ?? Guid.Empty,
-            CurrentImageUrl = currentImageUrl,
+            CurrentImageUrl = banner.ImageUrl,
             Title = banner.Title,
             Subtitle = banner.Subtitle,
             CtaText = banner.CtaText,
@@ -298,15 +180,12 @@ public sealed class BannersController : AdminBaseController
             return BadRequest();
         }
 
-        var banner = await _db.Banners
-            .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-
-        if (banner is null)
+        var existing = await _bannerService.GetByIdAsync(id, cancellationToken);
+        if (existing is null)
         {
             return NotFound();
         }
 
-        // Direct Image File Upload if a new file was provided
         if (model.ImageFile is { Length: > 0 })
         {
             await using var stream = model.ImageFile.OpenReadStream();
@@ -316,7 +195,7 @@ public sealed class BannersController : AdminBaseController
                 OriginalFileName = model.ImageFile.FileName,
                 ContentType = model.ImageFile.ContentType,
                 MediaType = MediaType.Banner,
-                OwnerId = banner.Id,
+                OwnerId = existing.Id,
                 AltText = model.Title,
                 UploadedBy = CurrentUserId
             };
@@ -330,10 +209,9 @@ public sealed class BannersController : AdminBaseController
 
             model.MediaAssetId = uploadResult.Asset!.Id;
         }
-        else if (model.MediaAssetId == Guid.Empty && banner.MediaAssetId.HasValue)
+        else if (model.MediaAssetId == Guid.Empty && existing.MediaAssetId.HasValue)
         {
-            // Retain previous image
-            model.MediaAssetId = banner.MediaAssetId.Value;
+            model.MediaAssetId = existing.MediaAssetId.Value;
         }
 
         if (model.MediaAssetId == Guid.Empty)
@@ -346,36 +224,21 @@ public sealed class BannersController : AdminBaseController
             return View(model);
         }
 
-        banner.Update(
-            model.Title,
-            model.Subtitle,
-            model.CtaText,
-            model.CtaUrl,
-            model.DisplayOrder,
-            model.StartDateUtc,
-            model.EndDateUtc,
-            model.MediaAssetId == Guid.Empty ? null : model.MediaAssetId,
-            CurrentUserId);
-
-        if (model.IsPublished)
+        await _bannerService.UpdateAsync(new SaveBannerCommand
         {
-            banner.Publish(CurrentUserId);
-        }
-        else
-        {
-            banner.Unpublish(CurrentUserId);
-        }
-
-        if (model.IsActive)
-        {
-            banner.Activate();
-        }
-        else
-        {
-            banner.Deactivate();
-        }
-
-        await _db.SaveChangesAsync(cancellationToken);
+            Id = id,
+            MediaAssetId = model.MediaAssetId,
+            Title = model.Title,
+            Subtitle = model.Subtitle,
+            CtaText = model.CtaText,
+            CtaUrl = model.CtaUrl,
+            DisplayOrder = model.DisplayOrder,
+            IsActive = model.IsActive,
+            IsPublished = model.IsPublished,
+            StartDateUtc = model.StartDateUtc,
+            EndDateUtc = model.EndDateUtc,
+            ActorUserId = CurrentUserId
+        }, cancellationToken);
 
         TempData["SuccessMessage"] = "Homepage slide updated successfully.";
         return RedirectToAction(nameof(Index));
@@ -385,20 +248,10 @@ public sealed class BannersController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleActive(Guid id, CancellationToken cancellationToken)
     {
-        var banner = await _db.Banners.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-        if (banner is null) return NotFound();
+        var (found, title, isActive) = await _bannerService.ToggleActiveAsync(id, cancellationToken);
+        if (!found) return NotFound();
 
-        if (banner.IsActive)
-        {
-            banner.Deactivate();
-        }
-        else
-        {
-            banner.Activate();
-        }
-
-        await _db.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = $"Slide '{banner.Title}' is now {(banner.IsActive ? "Active" : "Inactive")}.";
+        TempData["SuccessMessage"] = $"Slide '{title}' is now {(isActive ? "Active" : "Inactive")}.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -406,16 +259,10 @@ public sealed class BannersController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var banner = await _db.Banners
-            .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-
-        if (banner is null)
+        if (!await _bannerService.DeleteAsync(id, cancellationToken))
         {
             return NotFound();
         }
-
-        _db.Banners.Remove(banner);
-        await _db.SaveChangesAsync(cancellationToken);
 
         TempData["SuccessMessage"] = "Homepage slide removed successfully.";
         return RedirectToAction(nameof(Index));

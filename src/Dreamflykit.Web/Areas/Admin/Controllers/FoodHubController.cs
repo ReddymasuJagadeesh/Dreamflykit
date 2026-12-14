@@ -15,8 +15,8 @@ public sealed class FoodHubController : AdminBaseController
     private readonly IFoodHubService _foodHubService;
     private readonly IMediaService _mediaService;
     private readonly IMediaUrlService _urlService;
+    private readonly IHubMediaUploadService _uploadService;
     private readonly ILogger<FoodHubController> _logger;
-    private readonly IWebHostEnvironment _env;
 
     private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -29,13 +29,13 @@ public sealed class FoodHubController : AdminBaseController
         IFoodHubService foodHubService,
         IMediaService mediaService,
         IMediaUrlService urlService,
-        IWebHostEnvironment env,
+        IHubMediaUploadService uploadService,
         ILogger<FoodHubController> logger)
     {
         _foodHubService = foodHubService;
         _mediaService = mediaService;
         _urlService = urlService;
-        _env = env;
+        _uploadService = uploadService;
         _logger = logger;
     }
 
@@ -161,24 +161,7 @@ public sealed class FoodHubController : AdminBaseController
             }
 
             // Fallback to local wwwroot/images/food-hub folder
-            var rootPath = !string.IsNullOrWhiteSpace(_env.WebRootPath)
-                ? _env.WebRootPath
-                : Path.Combine(AppContext.BaseDirectory, "wwwroot");
-
-            var uploadsDir = Path.Combine(rootPath, "images", "food-hub");
-            if (!Directory.Exists(uploadsDir))
-            {
-                Directory.CreateDirectory(uploadsDir);
-            }
-
-            var safeFileName = $"food_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}{ext}";
-            var fullPath = Path.Combine(uploadsDir, safeFileName);
-
-            await using var outStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write);
-            stream.Position = 0;
-            await stream.CopyToAsync(outStream, cancellationToken);
-
-            var relativeUrl = $"/images/food-hub/{safeFileName}";
+            var relativeUrl = await _uploadService.SaveLocalAssetAsync(["images", "food-hub"], "food_", ext, stream, cancellationToken);
             return Json(new
             {
                 success = true,

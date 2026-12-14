@@ -4,9 +4,7 @@ using Dreamflykit.Application.Media.Models;
 using Dreamflykit.Application.StudyHub.Interfaces;
 using Dreamflykit.Application.StudyHub.Models;
 using Dreamflykit.Domain.Media;
-using Dreamflykit.Web.Areas.Admin.Controllers;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
@@ -19,7 +17,7 @@ public sealed class StudyAbroadHubController : AdminBaseController
     private readonly IStudyHubService _studyHubService;
     private readonly IMediaService _mediaService;
     private readonly IMediaUrlService _urlService;
-    private readonly IWebHostEnvironment _env;
+    private readonly IHubMediaUploadService _uploadService;
     private readonly ILogger<StudyAbroadHubController> _logger;
 
     private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -33,13 +31,13 @@ public sealed class StudyAbroadHubController : AdminBaseController
         IStudyHubService studyHubService,
         IMediaService mediaService,
         IMediaUrlService urlService,
-        IWebHostEnvironment env,
+        IHubMediaUploadService uploadService,
         ILogger<StudyAbroadHubController> logger)
     {
         _studyHubService = studyHubService;
         _mediaService = mediaService;
         _urlService = urlService;
-        _env = env;
+        _uploadService = uploadService;
         _logger = logger;
     }
 
@@ -127,23 +125,9 @@ public sealed class StudyAbroadHubController : AdminBaseController
 
         try
         {
-            // 1. Primary: Save directly to local wwwroot/uploads/study-hub for instant, 100% reliable local/production availability
-            var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-            var uploadDir = Path.Combine(webRoot, "uploads", "study-hub");
-            if (!Directory.Exists(uploadDir))
-            {
-                Directory.CreateDirectory(uploadDir);
-            }
-
-            var uniqueFileName = $"hub-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Guid.NewGuid():N[..6]}{ext}";
-            var destinationPath = Path.Combine(uploadDir, uniqueFileName);
-
-            await using (var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                await file.CopyToAsync(fileStream, cancellationToken);
-            }
-
-            var relativeUrl = $"/uploads/study-hub/{uniqueFileName}";
+            // 1. Primary: Save directly to local wwwroot/uploads/study-hub via Application upload abstraction
+            await using var uploadStream = file.OpenReadStream();
+            var relativeUrl = await _uploadService.SaveLocalAssetAsync(["uploads", "study-hub"], "hub-", ext, uploadStream, cancellationToken);
             sw.Stop();
 
             _logger.LogInformation("Image saved locally to {Url} in {ElapsedMs}ms", relativeUrl, sw.ElapsedMilliseconds);

@@ -1,50 +1,31 @@
-using Dreamflykit.Application.Media.Interfaces;
-using Dreamflykit.Domain.Media;
-using Dreamflykit.Infrastructure.Persistence;
+using Dreamflykit.Application.Content.Interfaces;
+using Dreamflykit.Application.Content.Models;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Dreamflykit.Web.Areas.Admin.Controllers;
 
 [Route("Admin/[controller]")]
 public sealed class HomepageSectionsController : AdminBaseController
 {
-    private readonly DreamflykitDbContext _db;
-    private readonly IMediaUrlService _urlService;
+    private readonly IHomepageSectionAdminService _sectionService;
 
-    public HomepageSectionsController(
-        DreamflykitDbContext db,
-        IMediaUrlService urlService)
+    public HomepageSectionsController(IHomepageSectionAdminService sectionService)
     {
-        _db = db;
-        _urlService = urlService;
+        _sectionService = sectionService;
     }
 
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var sections = await _db.HomepageSections
-            .AsNoTracking()
-            .OrderBy(s => s.DisplayOrder)
-            .ToListAsync(cancellationToken);
-
-        var mediaIds = sections.Where(s => s.MediaAssetId.HasValue)
-            .Select(s => s.MediaAssetId!.Value)
-            .Distinct()
-            .ToList();
-
-        var mediaMap = await _db.MediaAssets
-            .AsNoTracking()
-            .Where(m => mediaIds.Contains(m.Id))
-            .ToDictionaryAsync(m => m.Id, m => _urlService.GetUrl(m.ObjectKey), cancellationToken);
+        var sections = await _sectionService.GetAllAsync(cancellationToken);
 
         var dtoList = sections.Select(s => new HomepageSectionItemDto
         {
             Id = s.Id,
-            SectionKey = s.SectionKey.ToString(),
+            SectionKey = s.SectionKey,
             MediaAssetId = s.MediaAssetId,
-            ImageUrl = s.MediaAssetId.HasValue && mediaMap.TryGetValue(s.MediaAssetId.Value, out var url) ? url : null,
+            ImageUrl = s.ImageUrl,
             Title = s.Title,
             Subtitle = s.Subtitle,
             DisplayOrder = s.DisplayOrder,
@@ -58,33 +39,18 @@ public sealed class HomepageSectionsController : AdminBaseController
     [HttpGet("Edit/{id:guid}")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken cancellationToken)
     {
-        var section = await _db.HomepageSections
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
-
+        var section = await _sectionService.GetByIdAsync(id, cancellationToken);
         if (section is null)
         {
             return NotFound();
         }
 
-        string? currentImageUrl = null;
-        if (section.MediaAssetId.HasValue)
-        {
-            var media = await _db.MediaAssets
-                .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == section.MediaAssetId.Value, cancellationToken);
-
-            if (media is not null)
-            {
-                currentImageUrl = _urlService.GetUrl(media.ObjectKey);
-            }
-        }
-
         var model = new HomepageSectionEditViewModel
         {
             Id = section.Id,
-            SectionKey = section.SectionKey.ToString(),
+            SectionKey = section.SectionKey,
             MediaAssetId = section.MediaAssetId,
-            CurrentImageUrl = currentImageUrl,
+            CurrentImageUrl = section.ImageUrl,
             Title = section.Title,
             Subtitle = section.Subtitle,
             DisplayOrder = section.DisplayOrder,
@@ -112,43 +78,22 @@ public sealed class HomepageSectionsController : AdminBaseController
             return View(model);
         }
 
-        var section = await _db.HomepageSections
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+        var updated = await _sectionService.UpdateAsync(new SaveHomepageSectionCommand
+        {
+            Id = id,
+            Title = model.Title,
+            Subtitle = model.Subtitle,
+            DisplayOrder = model.DisplayOrder,
+            MediaAssetId = model.MediaAssetId,
+            IsActive = model.IsActive,
+            IsPublished = model.IsPublished,
+            ActorUserId = CurrentUserId
+        }, cancellationToken);
 
-        if (section is null)
+        if (!updated)
         {
             return NotFound();
         }
-
-        section.Update(
-            model.Title,
-            model.Subtitle,
-            null,
-            model.DisplayOrder,
-            model.MediaAssetId == Guid.Empty ? null : model.MediaAssetId,
-            null,
-            null,
-            CurrentUserId);
-
-        if (model.IsPublished)
-        {
-            section.Publish(CurrentUserId);
-        }
-        else
-        {
-            section.Unpublish(CurrentUserId);
-        }
-
-        if (model.IsActive)
-        {
-            section.Activate();
-        }
-        else
-        {
-            section.Deactivate();
-        }
-
-        await _db.SaveChangesAsync(cancellationToken);
 
         TempData["SuccessMessage"] = "Homepage section updated successfully.";
         return RedirectToAction(nameof(Index));

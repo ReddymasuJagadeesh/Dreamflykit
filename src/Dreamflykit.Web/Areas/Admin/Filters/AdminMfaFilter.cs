@@ -1,5 +1,4 @@
-using Dreamflykit.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
+using Dreamflykit.Application.Identity.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -11,11 +10,11 @@ namespace Dreamflykit.Web.Areas.Admin.Filters;
 /// </summary>
 public sealed class AdminMfaFilter : IAsyncActionFilter
 {
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUserProfileLookupService _userProfileLookup;
 
-    public AdminMfaFilter(UserManager<ApplicationUser> userManager)
+    public AdminMfaFilter(IUserProfileLookupService userProfileLookup)
     {
-        _userManager = userManager;
+        _userProfileLookup = userProfileLookup;
     }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -35,8 +34,7 @@ public sealed class AdminMfaFilter : IAsyncActionFilter
                 return;
             }
 
-            var user = await _userManager.GetUserAsync(userPrincipal);
-            if (user != null && !user.TwoFactorEnabled)
+            if (!await _userProfileLookup.IsTwoFactorEnabledAsync(userPrincipal, context.HttpContext.RequestAborted))
             {
                 context.Result = new RedirectToActionResult("Setup", "Mfa", new { area = "Admin" });
                 return;
@@ -46,4 +44,3 @@ public sealed class AdminMfaFilter : IAsyncActionFilter
         await next();
     }
 }
-

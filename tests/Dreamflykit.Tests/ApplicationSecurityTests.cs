@@ -1,16 +1,13 @@
 using System.Security.Claims;
-using Dreamflykit.Infrastructure.Identity;
-using Dreamflykit.Web.Areas.Admin.Controllers;
+using Dreamflykit.Application.Identity.Interfaces;
 using Dreamflykit.Web.Areas.Admin.Filters;
 using Dreamflykit.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
@@ -18,34 +15,22 @@ namespace Dreamflykit.Tests;
 
 public class ApplicationSecurityTests
 {
-    private static Mock<UserManager<ApplicationUser>> CreateUserManagerMock()
-    {
-        var store = new Mock<IUserStore<ApplicationUser>>();
-        return new Mock<UserManager<ApplicationUser>>(
-            store.Object, null!, null!, null!, null!, null!, null!, null!, null!);
-    }
-
     [Fact]
     public async Task AdminMfaFilter_AdminWithout2fa_RedirectsToMfaSetup()
     {
         // Arrange
-        var userManagerMock = CreateUserManagerMock();
-        var adminUser = new ApplicationUser
-        {
-            Id = Guid.NewGuid(),
-            Email = "admin@dreamflykit.com",
-            TwoFactorEnabled = false
-        };
+        var lookupMock = new Mock<IUserProfileLookupService>();
+        var adminId = Guid.NewGuid();
 
-        userManagerMock
-            .Setup(u => u.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
-            .ReturnsAsync(adminUser);
+        lookupMock
+            .Setup(u => u.IsTwoFactorEnabledAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
 
-        var filter = new AdminMfaFilter(userManagerMock.Object);
+        var filter = new AdminMfaFilter(lookupMock.Object);
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, adminUser.Id.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, adminId.ToString()),
             new Claim(ClaimTypes.Role, "Admin")
         };
         var identity = new ClaimsIdentity(claims, "TestAuth");
@@ -91,23 +76,18 @@ public class ApplicationSecurityTests
     public async Task AdminMfaFilter_AdminWith2faEnabled_AllowsExecution()
     {
         // Arrange
-        var userManagerMock = CreateUserManagerMock();
-        var adminUser = new ApplicationUser
-        {
-            Id = Guid.NewGuid(),
-            Email = "admin@dreamflykit.com",
-            TwoFactorEnabled = true
-        };
+        var lookupMock = new Mock<IUserProfileLookupService>();
+        var adminId = Guid.NewGuid();
 
-        userManagerMock
-            .Setup(u => u.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
-            .ReturnsAsync(adminUser);
+        lookupMock
+            .Setup(u => u.IsTwoFactorEnabledAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
-        var filter = new AdminMfaFilter(userManagerMock.Object);
+        var filter = new AdminMfaFilter(lookupMock.Object);
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, adminUser.Id.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, adminId.ToString()),
             new Claim(ClaimTypes.Role, "Admin")
         };
         var identity = new ClaimsIdentity(claims, "TestAuth");
@@ -150,8 +130,8 @@ public class ApplicationSecurityTests
     public async Task AdminMfaFilter_MfaSetupPath_BypassesFilterToPreventRedirectLoop()
     {
         // Arrange
-        var userManagerMock = CreateUserManagerMock();
-        var filter = new AdminMfaFilter(userManagerMock.Object);
+        var lookupMock = new Mock<IUserProfileLookupService>();
+        var filter = new AdminMfaFilter(lookupMock.Object);
 
         var claims = new[]
         {
@@ -197,8 +177,8 @@ public class ApplicationSecurityTests
     public async Task AdminMfaFilter_CustomerUser_IsIgnoredByFilter()
     {
         // Arrange
-        var userManagerMock = CreateUserManagerMock();
-        var filter = new AdminMfaFilter(userManagerMock.Object);
+        var lookupMock = new Mock<IUserProfileLookupService>();
+        var filter = new AdminMfaFilter(lookupMock.Object);
 
         var claims = new[]
         {
